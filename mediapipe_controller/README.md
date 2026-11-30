@@ -34,15 +34,15 @@ Finger count uses the index, middle, ring, and pinky. The thumb is ignored. A po
 
 ## Bank channels
 
-Two banks of four channels. Bank 1 sends on MIDI 9–12, Bank 2 on MIDI 13–16. Both banks are shown. The active bank is outlined, and the other bank is dimmed. Channels 1–2 appear on a square **X–Y pad** (dot position and numeric readout); channels 3–4 use sliders.
+Two banks of four channels. Bank 1 sends on MIDI 9–12, Bank 2 on MIDI 13–16. Both banks are shown. The active bank is outlined, and the other bank is dimmed. Default names are **Channel X**, **Channel Z** (on a square **X–Z pad**), **Channel Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y and Scale use sliders.
 
 **Playing.** Each bank has four channels with fixed gestures (priority: span, then index pinch, then position):
 
 | Left | Right | Channels | Control |
 | --- | --- | --- | --- |
-| 1 finger up | Closed fist | 1, 2 | Right **wrist** moves in the frame: ch1 rises to your right and falls to your left; ch2 follows vertical travel (up rises, down falls). Relative to values at fist grab, with **Strength** and **Deadzone** |
-| 2 fingers up | Pinching | 3 | Right **index height**, relative moves like Individual channels; **Pinch clutch** applies |
-| (pinching) | (pinching) | 4 | **Index-tip distance** between hands, relative span with **Span strength** |
+| 1 finger up | Closed fist | X, Z | Right **wrist** moves in the frame: Channel X rises to your right and falls to your left; Channel Z follows vertical travel (up rises, down falls). Relative to values at fist grab, with **Strength** and **Deadzone** |
+| 2 fingers up | Pinching | Y | Right **index height**, relative moves like Individual channels; **Pinch clutch** applies |
+| (pinching) | (pinching) | Scale | **Index-tip distance** between hands, relative span with **Span strength** |
 
 Open palm, fist, or thumb on the left do not enter these modes. Values stay where they are when you release a grab. Only the **active** bank receives updates. **Strength**, **Min**, **Max**, **Deadzone**, and **Pinch clutch** are shared with Individual channels.
 

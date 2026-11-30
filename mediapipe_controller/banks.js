@@ -140,11 +140,11 @@ export function updateBanks(hands) {
   const result = fired ? { mode: "idle", motion: "—" } : active.control.update(left, right);
   const modeLabel =
     result.mode === "position"
-      ? "Position ch1–2"
+      ? "Position X–Z"
       : result.mode === "index"
-        ? "Index ch3"
+        ? "Channel Y"
         : result.mode === "span"
-          ? "Span ch4"
+          ? "Scale"
           : "idle";
   readoutEl.textContent = `Bank ${active.number} · ${describeLeft(left)} · ${modeLabel} · ${active.control.describeValues()}`;
 }

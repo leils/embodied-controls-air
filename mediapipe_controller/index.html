@@ -103,23 +103,25 @@
               <span>Bank 1</span>
               <span class="bank-status"></span>
             </div>
-            <div class="channel">
-              <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
-                <input class="channel-name" type="text" value="Channel 1" aria-label="Bank 1 channel 1 name" maxlength="24" />
+            <div class="bank-xy-block">
+              <div class="bank-xy-names">
+                <label class="bank-xy-name">
+                  <span>X</span>
+                  <input class="channel-name" type="text" data-bank-channel="1" value="Channel 1" aria-label="Bank 1 channel 1 name" maxlength="24" />
+                  <span class="midi-ch" data-midi-for="1"></span>
+                </label>
+                <label class="bank-xy-name">
+                  <span>Y</span>
+                  <input class="channel-name" type="text" data-bank-channel="2" value="Channel 2" aria-label="Bank 1 channel 2 name" maxlength="24" />
+                  <span class="midi-ch" data-midi-for="2"></span>
+                </label>
               </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
-            </div>
-            <div class="channel">
-              <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
-                <input class="channel-name" type="text" value="Channel 2" aria-label="Bank 1 channel 2 name" maxlength="24" />
+              <div class="bank-xy" role="img" aria-label="Channels 1 and 2 position">
+                <span class="bank-xy-dot"></span>
               </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
+              <p class="bank-xy-readout"><output data-xy-out="1">0</output> · <output data-xy-out="2">0</output></p>
             </div>
-            <div class="channel">
+            <div class="channel" data-bank-channel="3">
               <div class="channel-check">
                 <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 3" aria-label="Bank 1 channel 3 name" maxlength="24" />
@@ -127,7 +129,7 @@
               <input type="range" min="0" max="127" value="0" tabindex="-1" />
               <output>0</output>
             </div>
-            <div class="channel">
+            <div class="channel" data-bank-channel="4">
               <div class="channel-check">
                 <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 4" aria-label="Bank 1 channel 4 name" maxlength="24" />
@@ -141,23 +143,25 @@
               <span>Bank 2</span>
               <span class="bank-status"></span>
             </div>
-            <div class="channel">
-              <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
-                <input class="channel-name" type="text" value="Channel 1" aria-label="Bank 2 channel 1 name" maxlength="24" />
+            <div class="bank-xy-block">
+              <div class="bank-xy-names">
+                <label class="bank-xy-name">
+                  <span>X</span>
+                  <input class="channel-name" type="text" data-bank-channel="1" value="Channel 1" aria-label="Bank 2 channel 1 name" maxlength="24" />
+                  <span class="midi-ch" data-midi-for="1"></span>
+                </label>
+                <label class="bank-xy-name">
+                  <span>Y</span>
+                  <input class="channel-name" type="text" data-bank-channel="2" value="Channel 2" aria-label="Bank 2 channel 2 name" maxlength="24" />
+                  <span class="midi-ch" data-midi-for="2"></span>
+                </label>
               </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
-            </div>
-            <div class="channel">
-              <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
-                <input class="channel-name" type="text" value="Channel 2" aria-label="Bank 2 channel 2 name" maxlength="24" />
+              <div class="bank-xy" role="img" aria-label="Channels 1 and 2 position">
+                <span class="bank-xy-dot"></span>
               </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
+              <p class="bank-xy-readout"><output data-xy-out="1">0</output> · <output data-xy-out="2">0</output></p>
             </div>
-            <div class="channel">
+            <div class="channel" data-bank-channel="3">
               <div class="channel-check">
                 <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 3" aria-label="Bank 2 channel 3 name" maxlength="24" />
@@ -165,7 +169,7 @@
               <input type="range" min="0" max="127" value="0" tabindex="-1" />
               <output>0</output>
             </div>
-            <div class="channel">
+            <div class="channel" data-bank-channel="4">
               <div class="channel-check">
                 <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 4" aria-label="Bank 2 channel 4 name" maxlength="24" />
@@ -246,7 +250,7 @@
             <input id="colorIndicators" type="checkbox" />
           </label>
           <p class="gesture-note">
-            Hide the camera image and show left and right panels with four finger segments across the top (index through pinky). Pinch turns the panel yellow. A thumbs-up adds a glowing edge when not pinching.
+            Hide the camera image and show left and right panels with four finger segments across the top (index through pinky). Pinch turns the panel yellow, a fist turns it orange, and a thumbs-up adds a glowing edge when not pinching.
           </p>
           <label class="strength">
             Detected
@@ -258,7 +262,11 @@
           </label>
           <label class="strength">
             Finger up
-            <input id="indicatorFingerUpColor" type="color" value="#3dba6a" />
+            <input id="indicatorFingerUpColor" type="color" value="#9ff0bc" />
+          </label>
+          <label class="strength">
+            Fist
+            <input id="indicatorFistColor" type="color" value="#e8834a" />
           </label>
           <label class="strength">
             Pinch

@@ -7,6 +7,7 @@ import {
   fingerFlags,
   isPinching,
   isThumbUp,
+  isClosedFist,
 } from "./vision.js";
 import { mountMidi } from "./midi.js";
 import { mountChannels, updateChannels, reset as resetChannels } from "./channels.js";
@@ -38,6 +39,7 @@ const indicatorAbsentColor = document.getElementById("indicatorAbsentColor");
 const indicatorFingerUpColor = document.getElementById("indicatorFingerUpColor");
 const indicatorPinchColor = document.getElementById("indicatorPinchColor");
 const indicatorThumbGlowColor = document.getElementById("indicatorThumbGlowColor");
+const indicatorFistColor = document.getElementById("indicatorFistColor");
 const cameraSelect = document.getElementById("cameraSelect");
 
 const fingerSegsLeft = [...indicatorLeft.querySelectorAll(".finger-seg")];
@@ -117,9 +119,11 @@ function applyFingerSegs(segs, hand) {
 function applyHandIndicator(el, segs, hand) {
   const present = Boolean(hand);
   const pinching = present && isPinching(hand.landmarks);
+  const fist = present && !pinching && isClosedFist(hand);
   el.classList.toggle("present", present);
   el.classList.toggle("pinching", pinching);
-  el.classList.toggle("thumbs-up", present && !pinching && isThumbUp(hand));
+  el.classList.toggle("fist", fist);
+  el.classList.toggle("thumbs-up", present && !pinching && !fist && isThumbUp(hand));
   applyFingerSegs(segs, hand);
 }
 
@@ -134,6 +138,7 @@ function applyIndicatorColors() {
   handIndicatorsEl.style.setProperty("--indicator-finger-up", indicatorFingerUpColor.value);
   handIndicatorsEl.style.setProperty("--indicator-pinch", indicatorPinchColor.value);
   handIndicatorsEl.style.setProperty("--indicator-thumb-glow", indicatorThumbGlowColor.value);
+  handIndicatorsEl.style.setProperty("--indicator-fist", indicatorFistColor.value);
 }
 
 function updateHandIndicators(hands) {
@@ -316,6 +321,7 @@ async function init() {
     indicatorFingerUpColor,
     indicatorPinchColor,
     indicatorThumbGlowColor,
+    indicatorFistColor,
   ]) {
     input.addEventListener("input", applyIndicatorColors);
   }

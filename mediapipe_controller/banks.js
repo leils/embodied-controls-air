@@ -7,15 +7,38 @@ const CHANNELS_PER_BANK = 4;
 
 const readoutEl = document.getElementById("readout");
 
+function bankChannelsFor(el, bankNumber) {
+  const xyBlock = el.querySelector(".bank-xy-block");
+  const midiStart = BANK_MIDI_START + (bankNumber - 1) * CHANNELS_PER_BANK;
+  return [1, 2, 3, 4].map((n) => {
+    const midiChannel = midiStart + n - 1;
+    if (n <= 2) {
+      return {
+        number: n,
+        midiChannel,
+        selected: false,
+        value: 0,
+        row: null,
+        xyBlock,
+        nameEl: xyBlock.querySelector(`input.channel-name[data-bank-channel="${n}"]`),
+      };
+    }
+    const row = el.querySelector(`.channel[data-bank-channel="${n}"]`);
+    return {
+      number: n,
+      midiChannel,
+      selected: false,
+      value: 0,
+      row,
+      xyBlock: null,
+      nameEl: row.querySelector(".channel-name"),
+    };
+  });
+}
+
 const banks = [1, 2].map((number) => {
   const el = document.querySelector(`[data-bank="${number}"]`);
-  const channels = [...el.querySelectorAll(".channel")].map((row, index) => ({
-    number: index + 1,
-    midiChannel: BANK_MIDI_START + (number - 1) * CHANNELS_PER_BANK + index,
-    selected: false,
-    value: 0,
-    row,
-  }));
+  const channels = bankChannelsFor(el, number);
   return {
     number,
     el,

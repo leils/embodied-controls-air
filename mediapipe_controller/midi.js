@@ -15,7 +15,8 @@ function setMidiStatus(message, isError = false) {
 }
 
 function channelName(channel) {
-  const name = channel.row.querySelector(".channel-name")?.value.trim();
+  const input = channel.nameEl ?? channel.row?.querySelector(".channel-name");
+  const name = input?.value.trim();
   return name || `Channel ${channel.number}`;
 }
 

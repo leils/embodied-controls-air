@@ -14,6 +14,7 @@ import {
   clampChannelValue,
   registerChannelGroup,
   renderBankChannel,
+  renderBankXy,
   setChannelValue,
 } from "./channels.js";
 
@@ -28,9 +29,13 @@ function spanStrength() {
   return Math.min(1000, Math.max(1, value));
 }
 
-function deadzoneAxis(delta) {
+/** Bank wrist XY: ignore tiny movement on both axes together (not per-axis). */
+function deadzoneXY(dx, dy) {
   const dz = channelDeadzoneValue();
-  return Math.abs(delta) < dz ? 0 : delta;
+  if (Math.hypot(dx, dy) < dz) {
+    return { dx: 0, dy: 0 };
+  }
+  return { dx, dy };
 }
 
 /** Left finger count for bank playing modes (not bank pick). */
@@ -77,8 +82,14 @@ export function createBankControl(channels) {
           : mode === "span"
             ? new Set([4])
             : new Set();
+    const c1 = ch(1);
+    if (c1?.xyBlock) {
+      renderBankXy(c1.xyBlock, channels, { mapping: on.has(1) || on.has(2) });
+    }
     for (const channel of channels) {
-      renderBankChannel(channel, { mapping: on.has(channel.number) });
+      if (channel.number >= 3) {
+        renderBankChannel(channel, { mapping: on.has(channel.number) });
+      }
     }
   }
 
@@ -112,15 +123,13 @@ export function createBankControl(channels) {
       posGrab = { ox: x, oy: y, v1: c1.value, v2: c2.value };
     }
     const strength = channelStrengthValue();
-    const dx = deadzoneAxis(posGrab.ox - x);
-    const dy = deadzoneAxis(posGrab.oy - y);
+    const { dx, dy } = deadzoneXY(posGrab.ox - x, posGrab.oy - y);
     const v1 = clampChannelValue(Math.round(posGrab.v1 + dx * strength));
     const v2 = clampChannelValue(Math.round(posGrab.v2 + dy * strength));
-    if (setChannelValue(c1, v1)) {
-      renderBankChannel(c1, { mapping: true });
-    }
-    if (setChannelValue(c2, v2)) {
-      renderBankChannel(c2, { mapping: true });
+    setChannelValue(c1, v1);
+    setChannelValue(c2, v2);
+    if (c1.xyBlock) {
+      renderBankXy(c1.xyBlock, channels, { mapping: true });
     }
     return true;
   }
@@ -224,13 +233,29 @@ export function createBankControl(channels) {
   }
 
   function mount() {
+    const c1 = ch(1);
+    const xyBlock = c1?.xyBlock;
     for (const channel of channels) {
+      if (channel.number <= 2 && xyBlock) {
+        const midiLabel = xyBlock.querySelector(`[data-midi-for="${channel.number}"]`);
+        if (midiLabel) {
+          midiLabel.textContent = `MIDI ${channel.midiChannel}`;
+        }
+        channel.nameEl?.addEventListener("click", (event) => event.preventDefault());
+        continue;
+      }
+      if (!channel.row) {
+        continue;
+      }
       showMidiChannel(channel.row, channel.midiChannel);
       renderBankChannel(channel);
       for (const input of channel.row.querySelectorAll("input")) {
         input.addEventListener("click", (event) => event.preventDefault());
         input.addEventListener("input", () => renderBankChannel(channel));
       }
+    }
+    if (xyBlock) {
+      renderBankXy(xyBlock, channels);
     }
   }
 

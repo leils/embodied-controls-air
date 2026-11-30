@@ -92,8 +92,47 @@ function renderChannel(channel) {
   channel.row.querySelector("output").textContent = String(channel.value);
 }
 
+function xyPercent(value, min, max) {
+  if (max === min) {
+    return 50;
+  }
+  return ((value - min) / (max - min)) * 100;
+}
+
+/** Channels 1–2 on the bank position pad (not separate sliders). */
+export function renderBankXy(xyBlock, channels, { mapping = false } = {}) {
+  if (!xyBlock) {
+    return;
+  }
+  const c1 = channels.find((c) => c.number === 1);
+  const c2 = channels.find((c) => c.number === 2);
+  if (!c1 || !c2) {
+    return;
+  }
+  const { min, max } = channelRange();
+  xyBlock.classList.toggle("active-mapping", mapping);
+  const dot = xyBlock.querySelector(".bank-xy-dot");
+  dot.style.left = `${xyPercent(c1.value, min, max)}%`;
+  dot.style.top = `${100 - xyPercent(c2.value, min, max)}%`;
+  xyBlock.querySelector('[data-xy-out="1"]').textContent = String(c1.value);
+  xyBlock.querySelector('[data-xy-out="2"]').textContent = String(c2.value);
+}
+
 /** Bank rows: no selection checkbox; optional active-mapping highlight. */
 export function renderBankChannel(channel, { mapping = false } = {}) {
+  if (channel.xyBlock) {
+    const group = groups.find((g) => g.includes(channel));
+    if (!group) {
+      return;
+    }
+    renderBankXy(channel.xyBlock, group, {
+      mapping: mapping || channel.xyBlock.classList.contains("active-mapping"),
+    });
+    return;
+  }
+  if (!channel.row) {
+    return;
+  }
   const { min, max } = channelRange();
   const range = channel.row.querySelector('input[type="range"]');
   range.min = String(min);
@@ -108,10 +147,11 @@ export function renderBankChannel(channel, { mapping = false } = {}) {
 }
 
 function renderAnyChannel(channel) {
-  if (channel.row.closest("[data-bank]")) {
-    renderBankChannel(channel, {
-      mapping: channel.row.classList.contains("active-mapping"),
-    });
+  if (channel.xyBlock || channel.row?.closest("[data-bank]")) {
+    const mapping = channel.xyBlock
+      ? channel.xyBlock.classList.contains("active-mapping")
+      : channel.row.classList.contains("active-mapping");
+    renderBankChannel(channel, { mapping });
     return;
   }
   renderChannel(channel);

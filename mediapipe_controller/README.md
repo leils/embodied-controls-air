@@ -34,7 +34,7 @@ Finger count uses the index, middle, ring, and pinky. The thumb is ignored. A po
 
 ## Bank channels
 
-Two banks of four channels. Bank 1 sends on MIDI 9–12, Bank 2 on MIDI 13–16. Both banks are shown. The active bank is outlined, and the other bank is dimmed.
+Two banks of four channels. Bank 1 sends on MIDI 9–12, Bank 2 on MIDI 13–16. Both banks are shown. The active bank is outlined, and the other bank is dimmed. Channels 1–2 appear on a square **X–Y pad** (dot position and numeric readout); channels 3–4 use sliders.
 
 **Playing.** Each bank has four channels with fixed gestures (priority: span, then index pinch, then position):
 

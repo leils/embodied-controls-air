@@ -292,7 +292,8 @@ button:disabled {
   background: #0d0d0d;
 }
 
-.channel.selected {
+.channel.selected,
+.channel.active-mapping {
   border-color: var(--accent);
 }
 

@@ -1,11 +1,6 @@
 import { assignHands, bothThumbsUp, createHoldCounter, createPoseTrigger } from "./vision.js";
-import {
-  createChannelControl,
-  describeChannel,
-  describeLeft,
-  describeRight,
-  leftIntent,
-} from "./channels.js";
+import { createBankControl } from "./bankControl.js";
+import { describeLeft, leftIntent } from "./channels.js";
 
 const BANK_MIDI_START = 9;
 const CHANNELS_PER_BANK = 4;
@@ -25,7 +20,7 @@ const banks = [1, 2].map((number) => {
     number,
     el,
     statusEl: el.querySelector(".bank-status"),
-    control: createChannelControl(channels),
+    control: createBankControl(channels),
   };
 });
 
@@ -56,9 +51,8 @@ function render() {
   }
 }
 
-function clearSelections() {
+function resetAllTracking() {
   for (const bank of banks) {
-    bank.control.select(null);
     bank.control.reset();
   }
 }
@@ -67,7 +61,7 @@ function startChoosing() {
   choosing = true;
   pending = null;
   bankHold.reset();
-  clearSelections();
+  resetAllTracking();
   render();
 }
 
@@ -75,7 +69,7 @@ function lockBank() {
   choosing = false;
   active = pending ?? active;
   pending = null;
-  clearSelections();
+  resetAllTracking();
   render();
 }
 
@@ -96,9 +90,7 @@ export function reset() {
   bankHold.reset();
   choosing = false;
   pending = null;
-  for (const bank of banks) {
-    bank.control.reset();
-  }
+  resetAllTracking();
   render();
 }
 
@@ -122,8 +114,16 @@ export function updateBanks(hands) {
     return;
   }
 
-  const motion = fired ? "—" : active.control.update(left, right);
-  readoutEl.textContent = `Bank ${active.number} · ${describeLeft(left)} · ${describeRight(right, motion)} · ${describeChannel(active.control.selected())}`;
+  const result = fired ? { mode: "idle", motion: "—" } : active.control.update(left, right);
+  const modeLabel =
+    result.mode === "position"
+      ? "Position ch1–2"
+      : result.mode === "index"
+        ? "Index ch3"
+        : result.mode === "span"
+          ? "Span ch4"
+          : "idle";
+  readoutEl.textContent = `Bank ${active.number} · ${describeLeft(left)} · ${modeLabel} · ${active.control.describeValues()}`;
 }
 
 export function mountBanks() {

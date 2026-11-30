@@ -234,6 +234,13 @@
       <div class="drawer-body">
         <section class="settings" id="viewerSettings" aria-label="Viewer settings">
           <h3>Viewer</h3>
+          <label class="field">
+            Camera
+            <select id="cameraSelect">
+              <option value="">Default (front / user)</option>
+            </select>
+          </label>
+          <p class="gesture-note">Device names appear after camera permission. If the camera is running, choosing another restarts the stream.</p>
           <label class="strength">
             Color indicators
             <input id="colorIndicators" type="checkbox" />
@@ -297,6 +304,13 @@
               <input id="channelDeadzone" type="number" min="0" max="0.1" step="0.001" value="0.003" aria-describedby="tip-channel-deadzone" />
             </label>
             <span class="hover-note" id="tip-channel-deadzone" role="tooltip">Range 0 to 0.1, as a fraction of the picture height. Default 0.003. If your right index fingertip moves less than this from one moment to the next, the channel stays put. Raise it when a still hand makes the value jitter. Lower it when small deliberate moves do nothing.</span>
+          </div>
+          <div class="tip">
+            <label class="strength">
+              Span strength
+              <input id="bankSpanStrength" type="number" min="1" max="1000" step="1" value="250" aria-describedby="tip-bank-span-strength" />
+            </label>
+            <span class="hover-note" id="tip-bank-span-strength" role="tooltip">Range 1 to 1000. Default 250. Bank channels only: how much channel 4 changes when the gap between your two pinched index fingertips grows or shrinks. Relative to the value when the pinch grab started.</span>
           </div>
         </section>
 

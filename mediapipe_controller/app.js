@@ -38,6 +38,7 @@ const indicatorAbsentColor = document.getElementById("indicatorAbsentColor");
 const indicatorFingerUpColor = document.getElementById("indicatorFingerUpColor");
 const indicatorPinchColor = document.getElementById("indicatorPinchColor");
 const indicatorThumbGlowColor = document.getElementById("indicatorThumbGlowColor");
+const cameraSelect = document.getElementById("cameraSelect");
 
 const fingerSegsLeft = [...indicatorLeft.querySelectorAll(".finger-seg")];
 const fingerSegsRight = [...indicatorRight.querySelectorAll(".finger-seg")];
@@ -48,6 +49,7 @@ let stream = null;
 let rafId = null;
 let lastVideoTime = -1;
 let mode = "channels";
+let camerasLabeled = false;
 
 function setStatus(message, isError = false) {
   statusEl.textContent = message;
@@ -81,6 +83,7 @@ function setSettingsOpen(open) {
   openSettingsBtn.setAttribute("aria-expanded", String(open));
   if (open) {
     closeSettingsBtn.focus();
+    refreshCameraList();
     return;
   }
   if (gestureTestInput.checked) {
@@ -173,18 +176,93 @@ function predictLoop() {
   }
 }
 
+function videoConstraints() {
+  const deviceId = cameraSelect.value;
+  const size = { width: { ideal: 1280 }, height: { ideal: 720 } };
+  if (deviceId) {
+    return { video: { deviceId: { exact: deviceId }, ...size }, audio: false };
+  }
+  return { video: { facingMode: "user", ...size }, audio: false };
+}
+
+function activeVideoDeviceId() {
+  const track = stream?.getVideoTracks?.()[0];
+  return track?.getSettings?.().deviceId ?? "";
+}
+
+async function refreshCameraList() {
+  if (!navigator.mediaDevices?.enumerateDevices) {
+    return;
+  }
+  const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+    (device) => device.kind === "videoinput"
+  );
+  camerasLabeled = devices.some((device) => device.label);
+  const previous = cameraSelect.value || activeVideoDeviceId();
+  cameraSelect.replaceChildren();
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "Default (front / user)";
+  cameraSelect.append(defaultOption);
+  for (const [index, device] of devices.entries()) {
+    const option = document.createElement("option");
+    option.value = device.deviceId;
+    option.textContent =
+      device.label || (camerasLabeled ? `Camera ${index + 1}` : `Camera ${index + 1} (allow camera for name)`);
+    cameraSelect.append(option);
+  }
+  if (previous && devices.some((device) => device.deviceId === previous)) {
+    cameraSelect.value = previous;
+    return;
+  }
+  const active = activeVideoDeviceId();
+  if (active && devices.some((device) => device.deviceId === active)) {
+    cameraSelect.value = active;
+  }
+}
+
 async function startCamera() {
-  stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-    audio: false,
-  });
+  stopCameraTracks();
+  stream = await navigator.mediaDevices.getUserMedia(videoConstraints());
   video.srcObject = stream;
   await video.play();
   cameraRunning = true;
   lastVideoTime = -1;
   toggleBtn.textContent = "Stop camera";
+  cameraSelect.disabled = false;
   setStatus("Camera running");
+  await refreshCameraList();
+  const active = activeVideoDeviceId();
+  if (active) {
+    cameraSelect.value = active;
+  }
   predictLoop();
+}
+
+function stopCameraTracks() {
+  if (stream) {
+    for (const track of stream.getTracks()) {
+      track.stop();
+    }
+    stream = null;
+  }
+}
+
+async function restartCamera() {
+  toggleBtn.disabled = true;
+  cameraSelect.disabled = true;
+  try {
+    await startCamera();
+  } catch (err) {
+    console.error(err);
+    cameraRunning = false;
+    video.srcObject = null;
+    setStatus(`Camera error: ${err.message ?? err}`, true);
+    toggleBtn.textContent = "Start camera";
+  } finally {
+    toggleBtn.disabled = false;
+    cameraSelect.disabled = !cameraRunning;
+  }
 }
 
 function stopCamera() {
@@ -193,13 +271,9 @@ function stopCamera() {
     cancelAnimationFrame(rafId);
     rafId = null;
   }
-  if (stream) {
-    for (const track of stream.getTracks()) {
-      track.stop();
-    }
-    stream = null;
-  }
+  stopCameraTracks();
   video.srcObject = null;
+  cameraSelect.disabled = false;
   resetAll();
   clearOverlay();
   setHandIndicatorState(null, null);
@@ -262,6 +336,13 @@ async function init() {
     setStatus("Model ready — start the camera");
     toggleBtn.disabled = false;
     toggleBtn.addEventListener("click", toggleCamera);
+    cameraSelect.addEventListener("change", () => {
+      if (cameraRunning) {
+        restartCamera();
+      }
+    });
+    navigator.mediaDevices?.addEventListener("devicechange", () => refreshCameraList());
+    await refreshCameraList();
   } catch (err) {
     console.error(err);
     setStatus(`Init failed: ${err.message ?? err}`, true);

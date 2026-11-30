@@ -53,9 +53,32 @@ function channelDeadzone() {
   return Math.min(0.1, value);
 }
 
-function clampChannelValue(value) {
+export function clampChannelValue(value) {
   const { min, max } = channelRange();
   return Math.min(max, Math.max(min, value));
+}
+
+export function channelStrengthValue() {
+  return channelStrength();
+}
+
+export function channelDeadzoneValue() {
+  return channelDeadzone();
+}
+
+/** Include bank (or other) channel lists in Min/Max clamp passes. */
+export function registerChannelGroup(channels) {
+  groups.push(channels);
+}
+
+export function setChannelValue(channel, value) {
+  const next = clampChannelValue(value);
+  if (next === channel.value) {
+    return false;
+  }
+  channel.value = next;
+  sendMidi(channel);
+  return true;
 }
 
 function renderChannel(channel) {
@@ -69,6 +92,31 @@ function renderChannel(channel) {
   channel.row.querySelector("output").textContent = String(channel.value);
 }
 
+/** Bank rows: no selection checkbox; optional active-mapping highlight. */
+export function renderBankChannel(channel, { mapping = false } = {}) {
+  const { min, max } = channelRange();
+  const range = channel.row.querySelector('input[type="range"]');
+  range.min = String(min);
+  range.max = String(max);
+  channel.row.classList.toggle("active-mapping", mapping);
+  const box = channel.row.querySelector('input[type="checkbox"]');
+  if (box) {
+    box.checked = false;
+  }
+  range.value = String(channel.value);
+  channel.row.querySelector("output").textContent = String(channel.value);
+}
+
+function renderAnyChannel(channel) {
+  if (channel.row.closest("[data-bank]")) {
+    renderBankChannel(channel, {
+      mapping: channel.row.classList.contains("active-mapping"),
+    });
+    return;
+  }
+  renderChannel(channel);
+}
+
 function applyChannelSettings() {
   for (const channels of groups) {
     for (const channel of channels) {
@@ -77,7 +125,7 @@ function applyChannelSettings() {
         channel.value = next;
         sendMidi(channel);
       }
-      renderChannel(channel);
+      renderAnyChannel(channel);
     }
   }
 }
@@ -278,13 +326,17 @@ export function updateChannels(hands) {
 }
 
 export function mountChannels() {
+  const bankSpanStrengthInput = document.getElementById("bankSpanStrength");
   for (const input of [
     channelStrengthInput,
     channelMinInput,
     channelMaxInput,
     channelDeadzoneInput,
+    bankSpanStrengthInput,
   ]) {
-    input.addEventListener("change", applyChannelSettings);
+    if (input) {
+      input.addEventListener("change", applyChannelSettings);
+    }
   }
   individual.mount();
 }

@@ -4,6 +4,8 @@ Webcam controller with three modes, picked from the **Mode** dropdown (default *
 
 **Settings** opens a panel from the right. It shows the settings for the current mode and the gesture tester. Press Escape or **Close** to dismiss it.
 
+**Camera** (in Settings → Viewer) lists video inputs after permission. Pick a device before or while the stream runs; switching devices restarts the camera. The default entry uses the browser’s front-facing (user) camera.
+
 **Color indicators** (in Settings → Viewer) hides the camera picture and shows two rectangles in the same viewer area. The left rectangle tracks your left hand, the right tracks your right hand. **Detected** and **Not detected** set the main fill when a hand is in frame or not. Along the top of each panel, four small segments show index through pinky (thumb ignored): **Finger up** colors a segment when that finger is raised. **Pinch** turns the whole panel yellow while thumb and index are pinched. **Thumbs-up edge** adds a glow when that hand shows a thumbs-up and is not pinching. The camera still runs in the background so recognition keeps working.
 
 ## Individual channels
@@ -34,7 +36,15 @@ Finger count uses the index, middle, ring, and pinky. The thumb is ignored. A po
 
 Two banks of four channels. Bank 1 sends on MIDI 9–12, Bank 2 on MIDI 13–16. Both banks are shown. The active bank is outlined, and the other bank is dimmed.
 
-**Playing.** Works like Individual channels inside the active bank: left hand fingers pick channel 1–4, a left fist clears, right index motion moves the value. Strength, Min, Max, Deadzone, and Pinch clutch are the same settings Individual channels uses.
+**Playing.** Each bank has four channels with fixed gestures (priority: span, then index pinch, then position):
+
+| Left | Right | Channels | Control |
+| --- | --- | --- | --- |
+| 1 finger up | Closed fist | 1, 2 | Right **wrist** moves in the frame: ch1 rises to your right and falls to your left; ch2 follows vertical travel (up rises, down falls). Relative to values at fist grab, with **Strength** and **Deadzone** |
+| 2 fingers up | Pinching | 3 | Right **index height**, relative moves like Individual channels; **Pinch clutch** applies |
+| (pinching) | (pinching) | 4 | **Index-tip distance** between hands, relative span with **Span strength** |
+
+Open palm, fist, or thumb on the left do not enter these modes. Values stay where they are when you release a grab. Only the **active** bank receives updates. **Strength**, **Min**, **Max**, **Deadzone**, and **Pinch clutch** are shared with Individual channels.
 
 **Choosing a bank.** Give a thumbs up with both hands at once to enter bank choice. The pose holds for a few frames, and holding it does not toggle again until either thumb drops. The selected channel clears, the right hand stops changing values, and both banks turn a muted blue while waiting for a choice. Raise 1 or 2 fingers on the left hand to pick a bank. The picked bank turns bright blue with a dashed outline. Both thumbs up again locks into it. Locking without picking keeps the current bank. After locking, no channel is selected and every value stays where it was.
 

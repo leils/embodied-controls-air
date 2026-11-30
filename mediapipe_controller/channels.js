@@ -53,9 +53,32 @@ function channelDeadzone() {
   return Math.min(0.1, value);
 }
 
-function clampChannelValue(value) {
+export function clampChannelValue(value) {
   const { min, max } = channelRange();
   return Math.min(max, Math.max(min, value));
+}
+
+export function channelStrengthValue() {
+  return channelStrength();
+}
+
+export function channelDeadzoneValue() {
+  return channelDeadzone();
+}
+
+/** Include bank (or other) channel lists in Min/Max clamp passes. */
+export function registerChannelGroup(channels) {
+  groups.push(channels);
+}
+
+export function setChannelValue(channel, value) {
+  const next = clampChannelValue(value);
+  if (next === channel.value) {
+    return false;
+  }
+  channel.value = next;
+  sendMidi(channel);
+  return true;
 }
 
 function renderChannel(channel) {
@@ -69,6 +92,71 @@ function renderChannel(channel) {
   channel.row.querySelector("output").textContent = String(channel.value);
 }
 
+function xyPercent(value, min, max) {
+  if (max === min) {
+    return 50;
+  }
+  return ((value - min) / (max - min)) * 100;
+}
+
+/** Channels 1–2 on the bank position pad (not separate sliders). */
+export function renderBankXy(xyBlock, channels, { mapping = false } = {}) {
+  if (!xyBlock) {
+    return;
+  }
+  const c1 = channels.find((c) => c.number === 1);
+  const c2 = channels.find((c) => c.number === 2);
+  if (!c1 || !c2) {
+    return;
+  }
+  const { min, max } = channelRange();
+  xyBlock.classList.toggle("active-mapping", mapping);
+  const dot = xyBlock.querySelector(".bank-xy-dot");
+  dot.style.left = `${xyPercent(c1.value, min, max)}%`;
+  dot.style.top = `${100 - xyPercent(c2.value, min, max)}%`;
+  xyBlock.querySelector('[data-xy-out="1"]').textContent = String(c1.value);
+  xyBlock.querySelector('[data-xy-out="2"]').textContent = String(c2.value);
+}
+
+/** Bank rows: no selection checkbox; optional active-mapping highlight. */
+export function renderBankChannel(channel, { mapping = false } = {}) {
+  if (channel.xyBlock) {
+    const group = groups.find((g) => g.includes(channel));
+    if (!group) {
+      return;
+    }
+    renderBankXy(channel.xyBlock, group, {
+      mapping: mapping || channel.xyBlock.classList.contains("active-mapping"),
+    });
+    return;
+  }
+  if (!channel.row) {
+    return;
+  }
+  const { min, max } = channelRange();
+  const range = channel.row.querySelector('input[type="range"]');
+  range.min = String(min);
+  range.max = String(max);
+  channel.row.classList.toggle("active-mapping", mapping);
+  const box = channel.row.querySelector('input[type="checkbox"]');
+  if (box) {
+    box.checked = false;
+  }
+  range.value = String(channel.value);
+  channel.row.querySelector("output").textContent = String(channel.value);
+}
+
+function renderAnyChannel(channel) {
+  if (channel.xyBlock || channel.row?.closest("[data-bank]")) {
+    const mapping = channel.xyBlock
+      ? channel.xyBlock.classList.contains("active-mapping")
+      : channel.row.classList.contains("active-mapping");
+    renderBankChannel(channel, { mapping });
+    return;
+  }
+  renderChannel(channel);
+}
+
 function applyChannelSettings() {
   for (const channels of groups) {
     for (const channel of channels) {
@@ -77,7 +165,7 @@ function applyChannelSettings() {
         channel.value = next;
         sendMidi(channel);
       }
-      renderChannel(channel);
+      renderAnyChannel(channel);
     }
   }
 }
@@ -278,13 +366,17 @@ export function updateChannels(hands) {
 }
 
 export function mountChannels() {
+  const bankSpanStrengthInput = document.getElementById("bankSpanStrength");
   for (const input of [
     channelStrengthInput,
     channelMinInput,
     channelMaxInput,
     channelDeadzoneInput,
+    bankSpanStrengthInput,
   ]) {
-    input.addEventListener("change", applyChannelSettings);
+    if (input) {
+      input.addEventListener("change", applyChannelSettings);
+    }
   }
   individual.mount();
 }

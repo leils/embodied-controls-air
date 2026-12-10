@@ -1,8 +1,8 @@
 # MediaPipe controller
 
-Webcam controller with three modes, picked from the **Mode** dropdown (default **Bank channels**). Channel names are editable. When a MIDI output is connected, each value change sends Control Change 1. Individual channels use MIDI channels 1–4, Pinch uses 5–6, and Bank channels use 9–16, so no two modes share outputs. Sent messages are listed in the MIDI log.
+Webcam controller for two banks of channels. Channel names are editable. When a MIDI output is connected, each value change sends Control Change 1. Bank 1 uses MIDI channels 1–4 and Bank 2 uses 5–8. Sent messages are listed in the MIDI log.
 
-**Settings** opens a panel from the right. It shows the settings for the current mode and the gesture tester. Press Escape or **Close** to dismiss it.
+**Settings** opens a panel from the right: viewer, bank controls, and the gesture tester. Press Escape or **Close** to dismiss it.
 
 **Camera** (in Settings → Viewer) lists video inputs after permission. Pick a device before or while the stream runs; switching devices restarts the camera. The default entry uses the browser’s front-facing (user) camera.
 
@@ -28,13 +28,13 @@ Hands are assigned by side of the mirrored preview. Your left hand appears on th
 | Min / Max | Clamp for every channel (0–127) |
 | Deadzone | How much index motion is ignored before the value changes |
 
-**Pinch clutch** (in the Settings panel) is on by default. When it is on, the right index finger updates the slider only while that hand is pinching thumb to index. Releasing the pinch holds the value and resets the motion baseline.
+Y moves only while the right hand is pinching. Releasing the pinch holds the value.
 
 Finger count uses the index, middle, ring, and pinky. The thumb is ignored. A pose must hold for a few frames before the selection changes. Slider values stay where they are when a channel is deselected.
 
 ## Bank channels
 
-Two banks of four channels. Bank 1 sends on MIDI 9–12, Bank 2 on MIDI 13–16. Both banks are shown. The active bank is outlined, and the other bank is dimmed. Default names are **Channel X**, **Channel Z** (on a square **X–Z pad**), **Channel Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y and Scale use sliders.
+Two banks of four channels. Bank 1 sends on MIDI 1–4, Bank 2 on MIDI 5–8. Both banks are shown. The active bank is outlined, and the other bank is dimmed. Default names are **X**, **Z** (on a square **X–Z pad**, starting at 64), **Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y and Scale use sliders.
 
 **Playing.** Each bank has four channels with fixed gestures (priority: span, then index pinch, then position):
 
@@ -44,7 +44,18 @@ Two banks of four channels. Bank 1 sends on MIDI 9–12, Bank 2 on MIDI 13–16.
 | 2 fingers up | Pinching | Y | Right **index height**, relative moves like Individual channels; **Pinch clutch** applies |
 | (pinching) | (pinching) | Scale | **Index-tip distance** between hands, relative span with **Span strength** |
 
-Open palm, fist, or thumb on the left do not enter these modes. Values stay where they are when you release a grab. Only the **active** bank receives updates. **Strength**, **Min**, **Max**, **Deadzone**, and **Pinch clutch** are shared with Individual channels.
+Open palm, fist, or thumb on the left do not enter these modes. Values stay where they are when you release a grab. Only the **active** bank receives updates.
+
+**Settings** (Banks):
+
+| Setting | Meaning |
+| --- | --- |
+| XZ strength | Percent. 100% means a full frame of right-wrist travel carries X or Z from 0 to 127. Default 200% |
+| Y strength | Percent. 100% means a full frame of right-index travel carries Y from 0 to 127. Default 200% |
+| Scale strength | Percent. 100% means a full frame of gap between the pinched index fingertips carries Scale from 0 to 127. Default 200% |
+| Deadzone | Wrist travel from the X–Z grab, and frame-to-frame index motion for Y, ignored below this fraction of the frame |
+
+X, Z, Y, and Scale stay between 0 and 127. X and Z start at 64. Viewer colors, the color-indicator toggle, and these bank settings are stored in the browser’s local storage.
 
 **Choosing a bank.** Give a thumbs up with both hands at once to enter bank choice. The pose holds for a few frames, and holding it does not toggle again until either thumb drops. The selected channel clears, the right hand stops changing values, and both banks turn a muted blue while waiting for a choice. Raise 1 or 2 fingers on the left hand to pick a bank. The picked bank turns bright blue with a dashed outline. Both thumbs up again locks into it. Locking without picking keeps the current bank. After locking, no channel is selected and every value stays where it was.
 

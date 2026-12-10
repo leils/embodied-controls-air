@@ -10,7 +10,9 @@ import {
 import { showMidiChannel } from "./midi.js";
 import {
   channelDeadzoneValue,
-  channelStrengthValue,
+  xzStrengthValue,
+  yStrengthValue,
+  scaleStrengthValue,
   clampChannelValue,
   registerChannelGroup,
   renderBankChannel,
@@ -18,15 +20,8 @@ import {
   setChannelValue,
 } from "./channels.js";
 
-const pinchClutchInput = document.getElementById("pinchClutch");
-const bankSpanStrengthInput = document.getElementById("bankSpanStrength");
-
 function spanStrength() {
-  const value = Number(bankSpanStrengthInput?.value);
-  if (!Number.isFinite(value)) {
-    return 1;
-  }
-  return Math.min(1000, Math.max(1, value));
+  return scaleStrengthValue();
 }
 
 /** Bank wrist XY: ignore tiny movement on both axes together (not per-axis). */
@@ -122,7 +117,7 @@ export function createBankControl(channels) {
     if (!posGrab) {
       posGrab = { ox: x, oy: y, v1: c1.value, v2: c2.value };
     }
-    const strength = channelStrengthValue();
+    const strength = xzStrengthValue();
     const { dx, dy } = deadzoneXY(posGrab.ox - x, posGrab.oy - y);
     const v1 = clampChannelValue(Math.round(posGrab.v1 + dx * strength));
     const v2 = clampChannelValue(Math.round(posGrab.v2 + dy * strength));
@@ -139,11 +134,7 @@ export function createBankControl(channels) {
       trackY = null;
       return false;
     }
-    if (pinchClutchInput.checked && !isPinching(right.landmarks)) {
-      trackY = null;
-      return false;
-    }
-  const channel = ch(3);
+    const channel = ch(3);
     const y = right.landmarks[INDEX_TIP].y;
     if (trackY == null) {
       trackY = y;
@@ -154,7 +145,7 @@ export function createBankControl(channels) {
     if (Math.abs(deltaUp) < channelDeadzoneValue()) {
       return true;
     }
-    const value = clampChannelValue(Math.round(channel.value + deltaUp * channelStrengthValue()));
+    const value = clampChannelValue(Math.round(channel.value + deltaUp * yStrengthValue()));
     if (setChannelValue(channel, value)) {
       renderBankChannel(channel, { mapping: true });
     }

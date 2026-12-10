@@ -14,6 +14,7 @@ import { mountChannels, updateChannels, reset as resetChannels } from "./channel
 import { mountBanks, updateBanks, reset as resetBanks } from "./banks.js";
 import { mountPinch, updatePinch, reset as resetPinch } from "./pinch.js";
 import { updateGestures, reset as resetGestures } from "./gestures.js";
+import { bindStoredSettings, migrateStrengthToPercent } from "./settingsStore.js";
 
 const video = document.getElementById("webcam");
 const toggleBtn = document.getElementById("toggleCamera");
@@ -23,8 +24,6 @@ const channelPanel = document.getElementById("channelPanel");
 const bankPanel = document.getElementById("bankPanel");
 const pinchPanel = document.getElementById("pinchPanel");
 const channelSettings = document.getElementById("channelSettings");
-const pinchSettings = document.getElementById("pinchSettings");
-const modeSelect = document.getElementById("modeSelect");
 const settingsDrawer = document.getElementById("settingsDrawer");
 const openSettingsBtn = document.getElementById("openSettings");
 const closeSettingsBtn = document.getElementById("closeSettings");
@@ -50,7 +49,7 @@ let cameraRunning = false;
 let stream = null;
 let rafId = null;
 let lastVideoTime = -1;
-let mode = "channels";
+let mode = "banks";
 let camerasLabeled = false;
 
 function setStatus(message, isError = false) {
@@ -71,8 +70,7 @@ function setMode(next) {
   channelPanel.hidden = mode !== "channels";
   bankPanel.hidden = mode !== "banks";
   pinchPanel.hidden = mode !== "pinch";
-  channelSettings.hidden = mode !== "channels" && mode !== "banks";
-  pinchSettings.hidden = mode !== "pinch";
+  channelSettings.hidden = false;
 }
 
 function setGestureTest(on) {
@@ -304,8 +302,7 @@ async function toggleCamera() {
 }
 
 async function init() {
-  modeSelect.addEventListener("change", () => setMode(modeSelect.value));
-  setMode(modeSelect.value);
+  setMode("banks");
   openSettingsBtn.addEventListener("click", () => setSettingsOpen(true));
   closeSettingsBtn.addEventListener("click", () => setSettingsOpen(false));
   document.addEventListener("keydown", (event) => {
@@ -314,6 +311,20 @@ async function init() {
     }
   });
   gestureTestInput.addEventListener("change", () => setGestureTest(gestureTestInput.checked));
+  migrateStrengthToPercent();
+  bindStoredSettings([
+    "colorIndicators",
+    "indicatorPresentColor",
+    "indicatorAbsentColor",
+    "indicatorFingerUpColor",
+    "indicatorFistColor",
+    "indicatorPinchColor",
+    "indicatorThumbGlowColor",
+    "xzStrength",
+    "yStrength",
+    "scaleStrength",
+    "channelDeadzone",
+  ]);
   colorIndicatorsInput.addEventListener("change", () => setColorIndicators(colorIndicatorsInput.checked));
   for (const input of [
     indicatorPresentColor,
@@ -326,7 +337,7 @@ async function init() {
     input.addEventListener("input", applyIndicatorColors);
   }
   applyIndicatorColors();
-  setColorIndicators(false);
+  setColorIndicators(colorIndicatorsInput.checked);
   mountMidi();
   mountChannels();
   mountBanks();

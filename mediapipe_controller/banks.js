@@ -2,7 +2,7 @@ import { assignHands, bothThumbsUp, createHoldCounter, createPoseTrigger } from 
 import { createBankControl } from "./bankControl.js";
 import { describeLeft, leftIntent } from "./channels.js";
 
-const BANK_MIDI_START = 9;
+const BANK_MIDI_START = 1;
 const CHANNELS_PER_BANK = 4;
 
 const readoutEl = document.getElementById("readout");
@@ -17,7 +17,7 @@ function bankChannelsFor(el, bankNumber) {
         number: n,
         midiChannel,
         selected: false,
-        value: 0,
+        value: 64,
         row: null,
         xyBlock,
         nameEl: xyBlock.querySelector(`input.channel-name[data-bank-channel="${n}"]`),

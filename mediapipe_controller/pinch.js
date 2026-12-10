@@ -205,5 +205,5 @@ export function mountPinch() {
       input.addEventListener("input", () => renderPinchChannel(channel));
     }
   }
-  pinchMultiInput.addEventListener("change", () => setPinchMulti(pinchMultiInput.checked));
+  pinchMultiInput?.addEventListener("change", () => setPinchMulti(pinchMultiInput.checked));
 }

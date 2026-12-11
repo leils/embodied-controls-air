@@ -1,5 +1,6 @@
 import { assignHands, bothThumbsUp, createHoldCounter, createPoseTrigger, isOpenPalm } from "./vision.js";
 import { createBankControl } from "./bankControl.js";
+import { mountMidiRegistrationPulses } from "./bankMidiPulse.js";
 import { describeLeft, leftIntent } from "./channels.js";
 
 const BANK_COUNT = 5;
@@ -46,6 +47,7 @@ const banks = Array.from({ length: BANK_COUNT }, (_, index) => index + 1).map((n
   return {
     number,
     el,
+    channels,
     statusEl: el.querySelector(".bank-status"),
     control: createBankControl(channels),
   };
@@ -163,6 +165,7 @@ export function updateBanks(hands) {
 export function mountBanks() {
   for (const bank of banks) {
     bank.control.mount();
+    mountMidiRegistrationPulses(bank.channels);
   }
   render();
 }

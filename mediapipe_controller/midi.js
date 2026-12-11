@@ -42,15 +42,36 @@ function logMidi(name, channelNumber, cc, value, message) {
   midiLogEl.textContent = midiLog.join("\n");
 }
 
-export function sendMidi(channel, name = channelName(channel)) {
+function clampMidiByte(value) {
+  return Math.min(127, Math.max(0, Math.round(value)));
+}
+
+export function sendMidiValue(channel, value, name = channelName(channel)) {
   const output = selectedMidiOutput();
   if (!output) {
-    return;
+    return false;
   }
   const cc = channel.cc ?? CC_NUMBER;
-  const message = [0xb0 | ((channel.midiChannel - 1) & 0x0f), cc, channel.value];
+  const byte = clampMidiByte(value);
+  const message = [0xb0 | ((channel.midiChannel - 1) & 0x0f), cc, byte];
   output.send(message);
-  logMidi(name, channel.midiChannel, cc, channel.value, message);
+  logMidi(name, channel.midiChannel, cc, byte, message);
+  return true;
+}
+
+export function sendMidi(channel, name = channelName(channel)) {
+  sendMidiValue(channel, channel.value, name);
+}
+
+/** Brief +2 then back to the stored value, for MIDI learn / routing checks. */
+export function pulseMidi(channel) {
+  const base = channel.value;
+  if (!sendMidiValue(channel, base + 2)) {
+    return;
+  }
+  window.setTimeout(() => {
+    sendMidiValue(channel, base);
+  }, 60);
 }
 
 function refreshMidiOutputs() {

@@ -565,6 +565,15 @@ button:disabled {
   color: var(--muted);
 }
 
+.midi-ch.midi-pulse {
+  cursor: pointer;
+  user-select: none;
+}
+
+.midi-ch.midi-pulse:hover {
+  color: var(--accent);
+}
+
 .midi {
   display: grid;
   gap: 0.55rem;

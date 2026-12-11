@@ -1,5 +1,7 @@
 import { assignHands, bothThumbsUp, createHoldCounter, createPoseTrigger, isOpenPalm } from "./vision.js";
 import { createBankControl } from "./bankControl.js";
+import { mountMidiRegistrationPulses } from "./bankMidiPulse.js";
+import { mountBankHeaderClicks, mountBankMouseControls } from "./bankMouse.js";
 import { describeLeft, leftIntent } from "./channels.js";
 
 const BANK_COUNT = 5;
@@ -46,6 +48,7 @@ const banks = Array.from({ length: BANK_COUNT }, (_, index) => index + 1).map((n
   return {
     number,
     el,
+    channels,
     statusEl: el.querySelector(".bank-status"),
     control: createBankControl(channels),
   };
@@ -160,9 +163,30 @@ export function updateBanks(hands) {
   readoutEl.textContent = `Bank ${active.number} · ${describeLeft(left)} · ${modeLabel} · ${active.control.describeValues()}`;
 }
 
+export function selectBankByMouse(number) {
+  const bank = banks[number - 1];
+  if (!bank) {
+    return;
+  }
+  if (choosing) {
+    pending = bank;
+    render();
+    return;
+  }
+  if (bank === active) {
+    return;
+  }
+  active = bank;
+  resetAllTracking();
+  render();
+}
+
 export function mountBanks() {
+  mountBankHeaderClicks(banks, selectBankByMouse);
   for (const bank of banks) {
     bank.control.mount();
+    mountMidiRegistrationPulses(bank.channels);
+    mountBankMouseControls(bank);
   }
   render();
 }

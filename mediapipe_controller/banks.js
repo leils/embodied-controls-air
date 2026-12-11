@@ -1,23 +1,26 @@
-import { assignHands, bothThumbsUp, createHoldCounter, createPoseTrigger } from "./vision.js";
+import { assignHands, bothThumbsUp, createHoldCounter, createPoseTrigger, isOpenPalm } from "./vision.js";
 import { createBankControl } from "./bankControl.js";
 import { describeLeft, leftIntent } from "./channels.js";
 
-const BANK_MIDI_START = 9;
+const BANK_COUNT = 5;
 const CHANNELS_PER_BANK = 4;
+const MIDI_CHANNEL_COUNT = 16;
 
 const readoutEl = document.getElementById("readout");
 
 function bankChannelsFor(el, bankNumber) {
   const xyBlock = el.querySelector(".bank-xy-block");
-  const midiStart = BANK_MIDI_START + (bankNumber - 1) * CHANNELS_PER_BANK;
   return [1, 2, 3, 4].map((n) => {
-    const midiChannel = midiStart + n - 1;
+    const slot = (bankNumber - 1) * CHANNELS_PER_BANK + (n - 1);
+    const midiChannel = (slot % MIDI_CHANNEL_COUNT) + 1;
+    const cc = 1 + Math.floor(slot / MIDI_CHANNEL_COUNT);
     if (n <= 2) {
       return {
         number: n,
         midiChannel,
+        cc,
         selected: false,
-        value: 0,
+        value: 64,
         row: null,
         xyBlock,
         nameEl: xyBlock.querySelector(`input.channel-name[data-bank-channel="${n}"]`),
@@ -27,8 +30,9 @@ function bankChannelsFor(el, bankNumber) {
     return {
       number: n,
       midiChannel,
+      cc,
       selected: false,
-      value: 0,
+      value: n === 4 ? 64 : 0,
       row,
       xyBlock: null,
       nameEl: row.querySelector(".channel-name"),
@@ -36,7 +40,7 @@ function bankChannelsFor(el, bankNumber) {
   });
 }
 
-const banks = [1, 2].map((number) => {
+const banks = Array.from({ length: BANK_COUNT }, (_, index) => index + 1).map((number) => {
   const el = document.querySelector(`[data-bank="${number}"]`);
   const channels = bankChannelsFor(el, number);
   return {
@@ -97,7 +101,14 @@ function lockBank() {
 }
 
 function chooseBank(left) {
-  const intent = leftIntent(left, banks.length);
+  if (left && isOpenPalm(left) && banks.length > 4) {
+    if (bankHold.step("5")) {
+      pending = banks[4];
+      render();
+    }
+    return;
+  }
+  const intent = leftIntent(left, Math.min(4, banks.length));
   if (intent.kind !== "select") {
     bankHold.reset();
     return;

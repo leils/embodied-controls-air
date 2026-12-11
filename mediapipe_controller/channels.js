@@ -12,37 +12,28 @@ import { sendMidi, showMidiChannel } from "./midi.js";
 
 const readoutEl = document.getElementById("readout");
 const pinchClutchInput = document.getElementById("pinchClutch");
-const channelStrengthInput = document.getElementById("channelStrength");
-const channelMinInput = document.getElementById("channelMin");
-const channelMaxInput = document.getElementById("channelMax");
+const xzStrengthInput = document.getElementById("xzStrength");
+const yStrengthInput = document.getElementById("yStrength");
 const channelDeadzoneInput = document.getElementById("channelDeadzone");
+
+const CHANNEL_MIN = 0;
+const CHANNEL_MAX = 127;
 
 /** Every channel list created through createChannelControl, so settings changes reach all of them. */
 const groups = [];
 
 function channelRange() {
-  let min = Number(channelMinInput.value);
-  let max = Number(channelMaxInput.value);
-  if (!Number.isFinite(min)) {
-    min = 0;
-  }
-  if (!Number.isFinite(max)) {
-    max = 127;
-  }
-  min = Math.min(127, Math.max(0, Math.round(min)));
-  max = Math.min(127, Math.max(0, Math.round(max)));
-  if (min > max) {
-    [min, max] = [max, min];
-  }
-  return { min, max };
+  return { min: CHANNEL_MIN, max: CHANNEL_MAX };
 }
 
-function channelStrength() {
-  const value = Number(channelStrengthInput.value);
-  if (!Number.isFinite(value)) {
-    return 1;
+/** 100% means one full frame of travel covers 0–127. */
+function readStrength(input) {
+  const percent = Number(input?.value);
+  if (!Number.isFinite(percent)) {
+    return CHANNEL_MAX * 2;
   }
-  return Math.min(1000, Math.max(1, value));
+  const clamped = Math.min(1000, Math.max(1, percent));
+  return (clamped / 100) * CHANNEL_MAX;
 }
 
 function channelDeadzone() {
@@ -58,8 +49,16 @@ export function clampChannelValue(value) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function channelStrengthValue() {
-  return channelStrength();
+export function xzStrengthValue() {
+  return readStrength(xzStrengthInput);
+}
+
+export function yStrengthValue() {
+  return readStrength(yStrengthInput);
+}
+
+export function scaleStrengthValue() {
+  return readStrength(document.getElementById("scaleStrength"));
 }
 
 export function channelDeadzoneValue() {
@@ -87,7 +86,10 @@ function renderChannel(channel) {
   range.min = String(min);
   range.max = String(max);
   channel.row.classList.toggle("selected", channel.selected);
-  channel.row.querySelector('input[type="checkbox"]').checked = channel.selected;
+  const box = channel.row.querySelector('input[type="checkbox"]');
+  if (box) {
+    box.checked = channel.selected;
+  }
   range.value = String(channel.value);
   channel.row.querySelector("output").textContent = String(channel.value);
 }
@@ -118,6 +120,25 @@ export function renderBankXy(xyBlock, channels, { mapping = false } = {}) {
   xyBlock.querySelector('[data-xy-out="2"]').textContent = String(c2.value);
 }
 
+const SCALE_CUBE_MIN = 0.5;
+const SCALE_CUBE_MAX = 1.25;
+
+function cubeScaleFromValue(value) {
+  const t = Math.min(127, Math.max(0, value)) / 127;
+  return SCALE_CUBE_MIN + t * (SCALE_CUBE_MAX - SCALE_CUBE_MIN);
+}
+
+export function renderScaleCube(row, value) {
+  const cube = row.querySelector(".scale-cube");
+  if (cube) {
+    cube.style.setProperty("--cube-scale", String(cubeScaleFromValue(value)));
+  }
+  const out = row.querySelector("output");
+  if (out) {
+    out.textContent = String(value);
+  }
+}
+
 /** Bank rows: no selection checkbox; optional active-mapping highlight. */
 export function renderBankChannel(channel, { mapping = false } = {}) {
   if (channel.xyBlock) {
@@ -133,15 +154,18 @@ export function renderBankChannel(channel, { mapping = false } = {}) {
   if (!channel.row) {
     return;
   }
+  channel.row.classList.toggle("active-mapping", mapping);
+  if (channel.row.classList.contains("channel-scale")) {
+    renderScaleCube(channel.row, channel.value);
+    return;
+  }
   const { min, max } = channelRange();
   const range = channel.row.querySelector('input[type="range"]');
+  if (!range) {
+    return;
+  }
   range.min = String(min);
   range.max = String(max);
-  channel.row.classList.toggle("active-mapping", mapping);
-  const box = channel.row.querySelector('input[type="checkbox"]');
-  if (box) {
-    box.checked = false;
-  }
   range.value = String(channel.value);
   channel.row.querySelector("output").textContent = String(channel.value);
 }
@@ -214,7 +238,7 @@ export function describeRight(right, motion) {
   if (motion === "fist" || motion === "thumb") {
     return `Right: ${motion}`;
   }
-  if (pinchClutchInput.checked && !isPinching(right.landmarks)) {
+  if (pinchClutchInput?.checked && !isPinching(right.landmarks)) {
     return "Right: pinch to move";
   }
   return `Right index: ${motion}`;
@@ -287,7 +311,7 @@ export function createChannelControl(channels) {
     if (Math.abs(deltaUp) < channelDeadzone()) {
       return "still";
     }
-    const value = clampChannelValue(Math.round(channel.value + deltaUp * channelStrength()));
+    const value = clampChannelValue(Math.round(channel.value + deltaUp * xzStrengthValue()));
     if (value !== channel.value) {
       channel.value = value;
       renderChannel(channel);
@@ -312,7 +336,7 @@ export function createChannelControl(channels) {
       trackY = null;
       return frozenLabel;
     }
-    if (pinchClutchInput.checked && !isPinching(right.landmarks)) {
+    if (pinchClutchInput?.checked && !isPinching(right.landmarks)) {
       trackY = null;
       return "—";
     }
@@ -366,13 +390,12 @@ export function updateChannels(hands) {
 }
 
 export function mountChannels() {
-  const bankSpanStrengthInput = document.getElementById("bankSpanStrength");
+  const scaleStrengthInput = document.getElementById("scaleStrength");
   for (const input of [
-    channelStrengthInput,
-    channelMinInput,
-    channelMaxInput,
+    xzStrengthInput,
+    yStrengthInput,
     channelDeadzoneInput,
-    bankSpanStrengthInput,
+    scaleStrengthInput,
   ]) {
     if (input) {
       input.addEventListener("change", applyChannelSettings);

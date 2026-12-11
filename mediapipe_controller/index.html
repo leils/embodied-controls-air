@@ -9,9 +9,7 @@
   <body>
     <header>
       <h1>MediaPipe controller</h1>
-      <p class="subtitle">
-        Individual channels, two banks of channels, or a two-hand pinch.
-      </p>
+      <p class="subtitle">Five banks of channels, one active at a time.</p>
     </header>
 
     <main>
@@ -49,14 +47,6 @@
 
       <section class="outputs">
         <div class="mode-bar">
-          <label class="field">
-            Mode
-            <select id="modeSelect">
-              <option value="channels">Individual channels</option>
-              <option value="banks" selected>Bank channels</option>
-              <option value="pinch">Pinch</option>
-            </select>
-          </label>
           <button id="openSettings" type="button" aria-expanded="false" aria-controls="settingsDrawer">
             Settings
           </button>
@@ -65,7 +55,6 @@
         <div class="channels" id="channelPanel" aria-label="Channels">
           <div class="channel" data-channel="1">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 1" aria-label="Channel 1 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -73,7 +62,6 @@
           </div>
           <div class="channel" data-channel="2">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 2" aria-label="Channel 2 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -81,7 +69,6 @@
           </div>
           <div class="channel" data-channel="3">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 3" aria-label="Channel 3 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -89,7 +76,6 @@
           </div>
           <div class="channel" data-channel="4">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 4" aria-label="Channel 4 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -103,39 +89,45 @@
               <span>Bank 1</span>
               <span class="bank-status"></span>
             </div>
-            <div class="bank-xy-block">
-              <div class="bank-xy-names">
-                <label class="bank-xy-name">
-                  <span>X</span>
-                  <input class="channel-name" type="text" data-bank-channel="1" value="Channel X" aria-label="Bank 1 channel X name" maxlength="24" />
-                  <span class="midi-ch" data-midi-for="1"></span>
-                </label>
-                <label class="bank-xy-name">
-                  <span>Z</span>
-                  <input class="channel-name" type="text" data-bank-channel="2" value="Channel Z" aria-label="Bank 1 channel Z name" maxlength="24" />
-                  <span class="midi-ch" data-midi-for="2"></span>
-                </label>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 1 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 1 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
               </div>
-              <div class="bank-xy" role="img" aria-label="Channels X and Z position">
-                <span class="bank-xy-dot"></span>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 1 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
               </div>
-              <p class="bank-xy-readout"><output data-xy-out="1">0</output> · <output data-xy-out="2">0</output></p>
             </div>
-            <div class="channel" data-bank-channel="3">
+            <div class="channel channel-scale" data-bank-channel="4">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
-                <input class="channel-name" type="text" value="Channel Y" aria-label="Bank 1 channel Y name" maxlength="24" />
-              </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
-            </div>
-            <div class="channel" data-bank-channel="4">
-              <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Scale" aria-label="Bank 1 scale channel name" maxlength="24" />
               </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
+              <div class="scale-cube-view" role="img" aria-label="Scale visualization">
+                <div class="scale-cube">
+                  <svg class="scale-cube-svg" viewBox="0 0 80 64" aria-hidden="true">
+                    <polygon class="scale-cube-face left" points="18,22 40,38 40,58 18,42" />
+                    <polygon class="scale-cube-face right" points="62,22 40,38 40,58 62,42" />
+                    <polygon class="scale-cube-face top" points="40,6 62,22 40,38 18,22" />
+                  </svg>
+                </div>
+              </div>
+              <output>64</output>
             </div>
           </div>
           <div class="bank" data-bank="2">
@@ -143,39 +135,183 @@
               <span>Bank 2</span>
               <span class="bank-status"></span>
             </div>
-            <div class="bank-xy-block">
-              <div class="bank-xy-names">
-                <label class="bank-xy-name">
-                  <span>X</span>
-                  <input class="channel-name" type="text" data-bank-channel="1" value="Channel X" aria-label="Bank 2 channel X name" maxlength="24" />
-                  <span class="midi-ch" data-midi-for="1"></span>
-                </label>
-                <label class="bank-xy-name">
-                  <span>Z</span>
-                  <input class="channel-name" type="text" data-bank-channel="2" value="Channel Z" aria-label="Bank 2 channel Z name" maxlength="24" />
-                  <span class="midi-ch" data-midi-for="2"></span>
-                </label>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 2 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 2 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
               </div>
-              <div class="bank-xy" role="img" aria-label="Channels X and Z position">
-                <span class="bank-xy-dot"></span>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 2 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
               </div>
-              <p class="bank-xy-readout"><output data-xy-out="1">0</output> · <output data-xy-out="2">0</output></p>
             </div>
-            <div class="channel" data-bank-channel="3">
+            <div class="channel channel-scale" data-bank-channel="4">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
-                <input class="channel-name" type="text" value="Channel Y" aria-label="Bank 2 channel Y name" maxlength="24" />
-              </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
-            </div>
-            <div class="channel" data-bank-channel="4">
-              <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Scale" aria-label="Bank 2 scale channel name" maxlength="24" />
               </div>
-              <input type="range" min="0" max="127" value="0" tabindex="-1" />
-              <output>0</output>
+              <div class="scale-cube-view" role="img" aria-label="Scale visualization">
+                <div class="scale-cube">
+                  <svg class="scale-cube-svg" viewBox="0 0 80 64" aria-hidden="true">
+                    <polygon class="scale-cube-face left" points="18,22 40,38 40,58 18,42" />
+                    <polygon class="scale-cube-face right" points="62,22 40,38 40,58 62,42" />
+                    <polygon class="scale-cube-face top" points="40,6 62,22 40,38 18,22" />
+                  </svg>
+                </div>
+              </div>
+              <output>64</output>
+            </div>
+          </div>
+          <div class="bank" data-bank="3">
+            <div class="bank-header">
+              <span>Bank 3</span>
+              <span class="bank-status"></span>
+            </div>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 3 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 3 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
+              </div>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 3 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
+              </div>
+            </div>
+            <div class="channel channel-scale" data-bank-channel="4">
+              <div class="channel-check">
+                <input class="channel-name" type="text" value="Scale" aria-label="Bank 3 scale channel name" maxlength="24" />
+              </div>
+              <div class="scale-cube-view" role="img" aria-label="Scale visualization">
+                <div class="scale-cube">
+                  <svg class="scale-cube-svg" viewBox="0 0 80 64" aria-hidden="true">
+                    <polygon class="scale-cube-face left" points="18,22 40,38 40,58 18,42" />
+                    <polygon class="scale-cube-face right" points="62,22 40,38 40,58 62,42" />
+                    <polygon class="scale-cube-face top" points="40,6 62,22 40,38 18,22" />
+                  </svg>
+                </div>
+              </div>
+              <output>64</output>
+            </div>
+          </div>
+          <div class="bank" data-bank="4">
+            <div class="bank-header">
+              <span>Bank 4</span>
+              <span class="bank-status"></span>
+            </div>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 4 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 4 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
+              </div>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 4 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
+              </div>
+            </div>
+            <div class="channel channel-scale" data-bank-channel="4">
+              <div class="channel-check">
+                <input class="channel-name" type="text" value="Scale" aria-label="Bank 4 scale channel name" maxlength="24" />
+              </div>
+              <div class="scale-cube-view" role="img" aria-label="Scale visualization">
+                <div class="scale-cube">
+                  <svg class="scale-cube-svg" viewBox="0 0 80 64" aria-hidden="true">
+                    <polygon class="scale-cube-face left" points="18,22 40,38 40,58 18,42" />
+                    <polygon class="scale-cube-face right" points="62,22 40,38 40,58 62,42" />
+                    <polygon class="scale-cube-face top" points="40,6 62,22 40,38 18,22" />
+                  </svg>
+                </div>
+              </div>
+              <output>64</output>
+            </div>
+          </div>
+          <div class="bank" data-bank="5">
+            <div class="bank-header">
+              <span>Bank 5</span>
+              <span class="bank-status"></span>
+            </div>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 5 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 5 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
+              </div>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 5 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
+              </div>
+            </div>
+            <div class="channel channel-scale" data-bank-channel="4">
+              <div class="channel-check">
+                <input class="channel-name" type="text" value="Scale" aria-label="Bank 5 scale channel name" maxlength="24" />
+              </div>
+              <div class="scale-cube-view" role="img" aria-label="Scale visualization">
+                <div class="scale-cube">
+                  <svg class="scale-cube-svg" viewBox="0 0 80 64" aria-hidden="true">
+                    <polygon class="scale-cube-face left" points="18,22 40,38 40,58 18,42" />
+                    <polygon class="scale-cube-face right" points="62,22 40,38 40,58 62,42" />
+                    <polygon class="scale-cube-face top" points="40,6 62,22 40,38 18,22" />
+                  </svg>
+                </div>
+              </div>
+              <output>64</output>
             </div>
           </div>
         </div>
@@ -193,7 +329,6 @@
           <div id="pinchChannels">
             <div class="channel" data-pinch-channel="1">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 1" aria-label="Pinch channel 1 name" maxlength="24" />
               </div>
               <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -201,7 +336,6 @@
             </div>
             <div class="channel" data-pinch-channel="2">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 2" aria-label="Pinch channel 2 name" maxlength="24" />
               </div>
               <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -279,61 +413,35 @@
         </section>
 
         <section class="settings" id="channelSettings" aria-label="Channel settings">
-          <h3>Channels</h3>
-          <p class="gesture-note">Shared by Individual channels and Bank channels.</p>
-          <label class="strength">
-            Pinch clutch
-            <input id="pinchClutch" type="checkbox" checked />
-          </label>
-          <div class="tip">
+          <h3>Banks</h3>
+          <p class="gesture-note">Strength settings - at 100, moving from the left side of the screen to the right covers 0 to 127 on the channel. Defaults to 200%.</p>          
+            <div class="tip">
             <label class="strength">
-              Strength
-              <input id="channelStrength" type="number" min="1" max="1000" step="1" value="250" aria-describedby="tip-channel-strength" />
+              XZ strength
+              <input id="xzStrength" type="number" min="1" max="1000" step="1" value="200" aria-describedby="tip-xz-strength" />
             </label>
-            <span class="hover-note" id="tip-channel-strength" role="tooltip">Range 1 to 1000. Default 250. How much the selected channel changes when your right index fingertip moves up or down in the camera. Up raises the channel, down lowers it. A higher number means the same fingertip travel changes the value more. The channel stops at Min and Max.</span>
+            <span class="hover-note" id="tip-xz-strength" role="tooltip">Percent, from 1 to 1000. Default 200. 100% means moving the right wrist across the full frame, from the fist grab, carries X or Z from 0 to 127. 200% covers that same range in half the frame. Right raises X, left lowers it. Up raises Z, down lowers it.</span>
           </div>
           <div class="tip">
             <label class="strength">
-              Min
-              <input id="channelMin" type="number" min="0" max="127" step="1" value="0" aria-describedby="tip-channel-min" />
+              Y strength
+              <input id="yStrength" type="number" min="1" max="1000" step="1" value="200" aria-describedby="tip-y-strength" />
             </label>
-            <span class="hover-note" id="tip-channel-min" role="tooltip">Range 0 to 127. Default 0. The lowest value any channel can hold. Moving your right index fingertip down will not push a channel below this. A channel already under it is raised to this number.</span>
+            <span class="hover-note" id="tip-y-strength" role="tooltip">Percent, from 1 to 1000. Default 200. 100% means moving the right index fingertip across the full frame height carries Y from 0 to 127. 200% covers that range in half the frame. Up raises Y, down lowers it.</span>
           </div>
           <div class="tip">
             <label class="strength">
-              Max
-              <input id="channelMax" type="number" min="0" max="127" step="1" value="127" aria-describedby="tip-channel-max" />
+              Scale strength
+              <input id="scaleStrength" type="number" min="1" max="1000" step="1" value="200" aria-describedby="tip-scale-strength" />
             </label>
-            <span class="hover-note" id="tip-channel-max" role="tooltip">Range 0 to 127. Default 127. The highest value any channel can hold. Moving your right index fingertip up will not push a channel above this. A channel already over it is lowered to this number.</span>
+            <span class="hover-note" id="tip-scale-strength" role="tooltip">Percent, from 1 to 1000. Default 200. 100% means growing the gap between the two pinched index fingertips by a full frame width carries Scale from 0 to 127. 200% covers that range in half a frame. Wider raises Scale, narrower lowers it, measured from the gap when the pinch started.</span>
           </div>
           <div class="tip">
             <label class="strength">
               Deadzone
               <input id="channelDeadzone" type="number" min="0" max="0.1" step="0.001" value="0.003" aria-describedby="tip-channel-deadzone" />
             </label>
-            <span class="hover-note" id="tip-channel-deadzone" role="tooltip">Range 0 to 0.1, as a fraction of the picture height. Default 0.003. If your right index fingertip moves less than this from one moment to the next, the channel stays put. Raise it when a still hand makes the value jitter. Lower it when small deliberate moves do nothing.</span>
-          </div>
-          <div class="tip">
-            <label class="strength">
-              Span strength
-              <input id="bankSpanStrength" type="number" min="1" max="1000" step="1" value="250" aria-describedby="tip-bank-span-strength" />
-            </label>
-            <span class="hover-note" id="tip-bank-span-strength" role="tooltip">Range 1 to 1000. Default 250. Bank channels only: how much Scale changes when the gap between your two pinched index fingertips grows or shrinks. Relative to the value when the pinch grab started.</span>
-          </div>
-        </section>
-
-        <section class="settings" id="pinchSettings" aria-label="Pinch settings" hidden>
-          <h3>Pinch</h3>
-          <label class="strength">
-            Two channels
-            <input id="pinchMulti" type="checkbox" checked />
-          </label>
-          <div class="tip">
-            <label class="strength">
-              Strength
-              <input id="pinchStrength" type="number" min="1" max="1000" step="1" value="250" aria-describedby="tip-pinch-strength" />
-            </label>
-            <span class="hover-note" id="tip-pinch-strength" role="tooltip">Range 1 to 1000. Default 250. How much the channel changes when the gap between your two pinched index fingertips grows or shrinks. A wider gap raises the value, a narrower gap lowers it. A higher number means the same change in that gap moves the channel more. The value stays between 0 and 127.</span>
+            <span class="hover-note" id="tip-channel-deadzone" role="tooltip">Range 0 to 0.1, as a fraction of the frame. Default 0.003. X and Z ignore wrist travel shorter than this from the fist grab. Y ignores index motion smaller than this from one frame to the next. Raise it when a still hand jitters the values.</span>
           </div>
         </section>
 
@@ -343,7 +451,7 @@
             Run tester
             <input id="gestureTest" type="checkbox" />
           </label>
-          <p class="gesture-note">While it runs, hand input goes to the tester and no MIDI is sent. Close both fists, open, then close again within 1 second. Hold your palms flat together. Or give a thumbs up or thumbs down with either hand.</p>
+          <p class="gesture-note">While it runs, hands go to the tester instead of the active bank, and no MIDI is sent. Close both fists, open, then close again within 1 second. Hold both palms flat together. Or give a thumbs up or thumbs down with either hand. Closing Settings stops the tester.</p>
           <pre id="gestureLog">No gestures yet.</pre>
         </section>
       </div>

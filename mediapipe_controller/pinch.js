@@ -48,7 +48,10 @@ function renderPinch() {
 
 function renderPinchChannel(channel) {
   channel.row.classList.toggle("selected", channel.selected);
-  channel.row.querySelector('input[type="checkbox"]').checked = channel.selected;
+  const box = channel.row.querySelector('input[type="checkbox"]');
+  if (box) {
+    box.checked = channel.selected;
+  }
   channel.row.querySelector('input[type="range"]').value = String(channel.value);
   channel.row.querySelector("output").textContent = String(channel.value);
 }
@@ -205,5 +208,5 @@ export function mountPinch() {
       input.addEventListener("input", () => renderPinchChannel(channel));
     }
   }
-  pinchMultiInput.addEventListener("change", () => setPinchMulti(pinchMultiInput.checked));
+  pinchMultiInput?.addEventListener("change", () => setPinchMulti(pinchMultiInput.checked));
 }

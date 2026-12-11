@@ -9,7 +9,7 @@
   <body>
     <header>
       <h1>MediaPipe controller</h1>
-      <p class="subtitle">Two banks of channels, one active at a time.</p>
+      <p class="subtitle">Five banks of channels, one active at a time.</p>
     </header>
 
     <main>
@@ -55,7 +55,6 @@
         <div class="channels" id="channelPanel" aria-label="Channels">
           <div class="channel" data-channel="1">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 1" aria-label="Channel 1 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -63,7 +62,6 @@
           </div>
           <div class="channel" data-channel="2">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 2" aria-label="Channel 2 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -71,7 +69,6 @@
           </div>
           <div class="channel" data-channel="3">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 3" aria-label="Channel 3 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -79,7 +76,6 @@
           </div>
           <div class="channel" data-channel="4">
             <div class="channel-check">
-              <input type="checkbox" tabindex="-1" />
               <input class="channel-name" type="text" value="Channel 4" aria-label="Channel 4 name" maxlength="24" />
             </div>
             <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -112,7 +108,6 @@
               </div>
               <div class="channel channel-y" data-bank-channel="3">
                 <div class="channel-check">
-                  <input type="checkbox" tabindex="-1" />
                   <input class="channel-name" type="text" value="Y" aria-label="Bank 1 Y name" maxlength="24" />
                 </div>
                 <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
@@ -121,7 +116,6 @@
             </div>
             <div class="channel" data-bank-channel="4">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Scale" aria-label="Bank 1 scale channel name" maxlength="24" />
               </div>
               <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -152,7 +146,6 @@
               </div>
               <div class="channel channel-y" data-bank-channel="3">
                 <div class="channel-check">
-                  <input type="checkbox" tabindex="-1" />
                   <input class="channel-name" type="text" value="Y" aria-label="Bank 2 Y name" maxlength="24" />
                 </div>
                 <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
@@ -161,8 +154,121 @@
             </div>
             <div class="channel" data-bank-channel="4">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Scale" aria-label="Bank 2 scale channel name" maxlength="24" />
+              </div>
+              <input type="range" min="0" max="127" value="0" tabindex="-1" />
+              <output>0</output>
+            </div>
+          </div>
+          <div class="bank" data-bank="3">
+            <div class="bank-header">
+              <span>Bank 3</span>
+              <span class="bank-status"></span>
+            </div>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 3 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 3 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
+              </div>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 3 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
+              </div>
+            </div>
+            <div class="channel" data-bank-channel="4">
+              <div class="channel-check">
+                <input class="channel-name" type="text" value="Scale" aria-label="Bank 3 scale channel name" maxlength="24" />
+              </div>
+              <input type="range" min="0" max="127" value="0" tabindex="-1" />
+              <output>0</output>
+            </div>
+          </div>
+          <div class="bank" data-bank="4">
+            <div class="bank-header">
+              <span>Bank 4</span>
+              <span class="bank-status"></span>
+            </div>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 4 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 4 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
+              </div>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 4 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
+              </div>
+            </div>
+            <div class="channel" data-bank-channel="4">
+              <div class="channel-check">
+                <input class="channel-name" type="text" value="Scale" aria-label="Bank 4 scale channel name" maxlength="24" />
+              </div>
+              <input type="range" min="0" max="127" value="0" tabindex="-1" />
+              <output>0</output>
+            </div>
+          </div>
+          <div class="bank" data-bank="5">
+            <div class="bank-header">
+              <span>Bank 5</span>
+              <span class="bank-status"></span>
+            </div>
+            <div class="bank-stage">
+              <div class="bank-xy-block">
+                <div class="bank-xy-names">
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="1" value="X" aria-label="Bank 5 X name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="1"></span>
+                  </label>
+                  <label class="bank-xy-name">
+                    <input class="channel-name" type="text" data-bank-channel="2" value="Z" aria-label="Bank 5 Z name" maxlength="24" />
+                    <span class="midi-ch" data-midi-for="2"></span>
+                  </label>
+                </div>
+                <div class="bank-xy" role="img" aria-label="Channels X and Z position">
+                  <span class="bank-xy-dot"></span>
+                </div>
+                <p class="bank-xy-readout"><output data-xy-out="1">64</output> · <output data-xy-out="2">64</output></p>
+              </div>
+              <div class="channel channel-y" data-bank-channel="3">
+                <div class="channel-check">
+                  <input class="channel-name" type="text" value="Y" aria-label="Bank 5 Y name" maxlength="24" />
+                </div>
+                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
+                <output>0</output>
+              </div>
+            </div>
+            <div class="channel" data-bank-channel="4">
+              <div class="channel-check">
+                <input class="channel-name" type="text" value="Scale" aria-label="Bank 5 scale channel name" maxlength="24" />
               </div>
               <input type="range" min="0" max="127" value="0" tabindex="-1" />
               <output>0</output>
@@ -183,7 +289,6 @@
           <div id="pinchChannels">
             <div class="channel" data-pinch-channel="1">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 1" aria-label="Pinch channel 1 name" maxlength="24" />
               </div>
               <input type="range" min="0" max="127" value="0" tabindex="-1" />
@@ -191,7 +296,6 @@
             </div>
             <div class="channel" data-pinch-channel="2">
               <div class="channel-check">
-                <input type="checkbox" tabindex="-1" />
                 <input class="channel-name" type="text" value="Channel 2" aria-label="Pinch channel 2 name" maxlength="24" />
               </div>
               <input type="range" min="0" max="127" value="0" tabindex="-1" />

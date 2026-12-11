@@ -230,7 +230,9 @@ export function createBankControl(channels) {
       if (channel.number <= 2 && xyBlock) {
         const midiLabel = xyBlock.querySelector(`[data-midi-for="${channel.number}"]`);
         if (midiLabel) {
-          midiLabel.textContent = `MIDI ${channel.midiChannel}`;
+          midiLabel.textContent = channel.cc > 1
+            ? `MIDI ${channel.midiChannel} · CC ${channel.cc}`
+            : `MIDI ${channel.midiChannel}`;
         }
         channel.nameEl?.addEventListener("click", (event) => event.preventDefault());
         continue;
@@ -238,7 +240,7 @@ export function createBankControl(channels) {
       if (!channel.row) {
         continue;
       }
-      showMidiChannel(channel.row, channel.midiChannel);
+      showMidiChannel(channel.row, channel.midiChannel, channel.cc);
       renderBankChannel(channel);
       for (const input of channel.row.querySelectorAll("input")) {
         input.addEventListener("click", (event) => event.preventDefault());

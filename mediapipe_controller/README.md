@@ -1,6 +1,6 @@
 # MediaPipe controller
 
-Webcam controller for two banks of channels. Channel names are editable. When a MIDI output is connected, each value change sends Control Change 1. Bank 1 uses MIDI channels 1–4 and Bank 2 uses 5–8. Sent messages are listed in the MIDI log.
+Webcam controller for five banks of channels. Channel names are editable. When a MIDI output is connected, each value change sends a control change. Banks 1–4 use MIDI channels 1–16, four channels each, on CC 1. Bank 5 reuses MIDI channels 1–4 on CC 2, because MIDI has sixteen channels. Sent messages are listed in the MIDI log.
 
 **Settings** opens a panel from the right: viewer, bank controls, and the gesture tester. Press Escape or **Close** to dismiss it.
 
@@ -34,7 +34,7 @@ Finger count uses the index, middle, ring, and pinky. The thumb is ignored. A po
 
 ## Bank channels
 
-Two banks of four channels. Bank 1 sends on MIDI 1–4, Bank 2 on MIDI 5–8. Both banks are shown. The active bank is outlined, and the other bank is dimmed. Default names are **X**, **Z** (on a square **X–Z pad**, starting at 64), **Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y and Scale use sliders.
+Five banks of four channels. Banks 1–4 send on MIDI 1–16 (CC 1). Bank 5 sends on MIDI 1–4 (CC 2). Inactive banks collapse to a header. The active bank is outlined, and the other bank is dimmed. Default names are **X**, **Z** (on a square **X–Z pad**, starting at 64), **Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y and Scale use sliders.
 
 **Playing.** Each bank has four channels with fixed gestures (priority: span, then index pinch, then position):
 
@@ -57,7 +57,7 @@ Open palm, fist, or thumb on the left do not enter these modes. Values stay wher
 
 X, Z, Y, and Scale stay between 0 and 127. X and Z start at 64. Viewer colors, the color-indicator toggle, and these bank settings are stored in the browser’s local storage.
 
-**Choosing a bank.** Give a thumbs up with both hands at once to enter bank choice. The pose holds for a few frames, and holding it does not toggle again until either thumb drops. The selected channel clears, the right hand stops changing values, and both banks turn a muted blue while waiting for a choice. Raise 1 or 2 fingers on the left hand to pick a bank. The picked bank turns bright blue with a dashed outline. Both thumbs up again locks into it. Locking without picking keeps the current bank. After locking, no channel is selected and every value stays where it was.
+**Choosing a bank.** Give a thumbs up with both hands at once to enter bank choice. The pose holds for a few frames, and holding it does not toggle again until either thumb drops. The selected channel clears, the right hand stops changing values, and every bank collapses to its header, in a muted blue, while waiting for a choice. Raise 1, 2, 3, or 4 fingers on the left hand to pick banks 1–4. An open palm picks bank 5. The picked bank turns bright blue with a dashed outline. Both thumbs up again locks into it. Locking without picking keeps the current bank. After locking, no channel is selected and every value stays where it was.
 
 ## Pinch
 

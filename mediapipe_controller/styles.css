@@ -315,23 +315,14 @@ button:disabled {
   border-color: var(--accent);
 }
 
-.bank:not(.active):not(.choosing) > :not(.bank-header) {
+.bank:not(.active) > :not(.bank-header),
+.bank.choosing > :not(.bank-header) {
   display: none;
 }
 
 .bank.choosing {
   border-color: var(--accent-muted);
   background: rgba(127, 155, 189, 0.22);
-}
-
-.bank.choosing .channel,
-.bank.choosing .bank-xy-block {
-  border-color: rgba(127, 155, 189, 0.55);
-  background: rgba(127, 155, 189, 0.16);
-}
-
-.bank.choosing input[type="range"] {
-  accent-color: var(--accent-muted);
 }
 
 .bank.choosing .bank-header {
@@ -342,16 +333,6 @@ button:disabled {
   border-color: var(--accent);
   border-style: dashed;
   background: rgba(74, 158, 255, 0.2);
-}
-
-.bank.pending .channel,
-.bank.pending .bank-xy-block {
-  border-color: rgba(74, 158, 255, 0.7);
-  background: rgba(74, 158, 255, 0.14);
-}
-
-.bank.pending input[type="range"] {
-  accent-color: var(--accent);
 }
 
 .bank-header {
@@ -491,12 +472,6 @@ button:disabled {
   gap: 0.4rem;
   font-size: 0.85rem;
   white-space: nowrap;
-}
-
-.channel input[type="checkbox"] {
-  accent-color: var(--accent);
-  width: 1rem;
-  height: 1rem;
 }
 
 .channel input[type="range"] {

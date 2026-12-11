@@ -86,7 +86,10 @@ function renderChannel(channel) {
   range.min = String(min);
   range.max = String(max);
   channel.row.classList.toggle("selected", channel.selected);
-  channel.row.querySelector('input[type="checkbox"]').checked = channel.selected;
+  const box = channel.row.querySelector('input[type="checkbox"]');
+  if (box) {
+    box.checked = channel.selected;
+  }
   range.value = String(channel.value);
   channel.row.querySelector("output").textContent = String(channel.value);
 }
@@ -137,10 +140,6 @@ export function renderBankChannel(channel, { mapping = false } = {}) {
   range.min = String(min);
   range.max = String(max);
   channel.row.classList.toggle("active-mapping", mapping);
-  const box = channel.row.querySelector('input[type="checkbox"]');
-  if (box) {
-    box.checked = false;
-  }
   range.value = String(channel.value);
   channel.row.querySelector("output").textContent = String(channel.value);
 }

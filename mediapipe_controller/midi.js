@@ -20,10 +20,10 @@ function channelName(channel) {
   return name || `Channel ${channel.number}`;
 }
 
-export function showMidiChannel(row, midiChannel) {
+export function showMidiChannel(row, midiChannel, cc = 1) {
   const label = document.createElement("span");
   label.className = "midi-ch";
-  label.textContent = `MIDI ${midiChannel}`;
+  label.textContent = cc > 1 ? `MIDI ${midiChannel} · CC ${cc}` : `MIDI ${midiChannel}`;
   row.querySelector(".channel-check").append(label);
 }
 
@@ -32,10 +32,10 @@ function selectedMidiOutput() {
   return id ? midiAccess?.outputs.get(id) ?? null : null;
 }
 
-function logMidi(name, channelNumber, value, message) {
+function logMidi(name, channelNumber, cc, value, message) {
   const bytes = message.map((byte) => byte.toString(16).padStart(2, "0")).join(" ");
   const time = new Date().toLocaleTimeString("en-GB", { hour12: false });
-  midiLog.unshift(`${time}  ${name}  ch ${channelNumber}  CC ${CC_NUMBER}  ${value}  ${bytes}`);
+  midiLog.unshift(`${time}  ${name}  ch ${channelNumber}  CC ${cc}  ${value}  ${bytes}`);
   if (midiLog.length > MIDI_LOG_LIMIT) {
     midiLog.length = MIDI_LOG_LIMIT;
   }
@@ -47,9 +47,10 @@ export function sendMidi(channel, name = channelName(channel)) {
   if (!output) {
     return;
   }
-  const message = [0xb0 | (channel.midiChannel - 1), CC_NUMBER, channel.value];
+  const cc = channel.cc ?? CC_NUMBER;
+  const message = [0xb0 | ((channel.midiChannel - 1) & 0x0f), cc, channel.value];
   output.send(message);
-  logMidi(name, channel.midiChannel, channel.value, message);
+  logMidi(name, channel.midiChannel, cc, channel.value, message);
 }
 
 function refreshMidiOutputs() {

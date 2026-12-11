@@ -120,6 +120,25 @@ export function renderBankXy(xyBlock, channels, { mapping = false } = {}) {
   xyBlock.querySelector('[data-xy-out="2"]').textContent = String(c2.value);
 }
 
+const SCALE_CUBE_MIN = 0.5;
+const SCALE_CUBE_MAX = 1.25;
+
+function cubeScaleFromValue(value) {
+  const t = Math.min(127, Math.max(0, value)) / 127;
+  return SCALE_CUBE_MIN + t * (SCALE_CUBE_MAX - SCALE_CUBE_MIN);
+}
+
+export function renderScaleCube(row, value) {
+  const cube = row.querySelector(".scale-cube");
+  if (cube) {
+    cube.style.setProperty("--cube-scale", String(cubeScaleFromValue(value)));
+  }
+  const out = row.querySelector("output");
+  if (out) {
+    out.textContent = String(value);
+  }
+}
+
 /** Bank rows: no selection checkbox; optional active-mapping highlight. */
 export function renderBankChannel(channel, { mapping = false } = {}) {
   if (channel.xyBlock) {
@@ -135,11 +154,18 @@ export function renderBankChannel(channel, { mapping = false } = {}) {
   if (!channel.row) {
     return;
   }
+  channel.row.classList.toggle("active-mapping", mapping);
+  if (channel.row.classList.contains("channel-scale")) {
+    renderScaleCube(channel.row, channel.value);
+    return;
+  }
   const { min, max } = channelRange();
   const range = channel.row.querySelector('input[type="range"]');
+  if (!range) {
+    return;
+  }
   range.min = String(min);
   range.max = String(max);
-  channel.row.classList.toggle("active-mapping", mapping);
   range.value = String(channel.value);
   channel.row.querySelector("output").textContent = String(channel.value);
 }

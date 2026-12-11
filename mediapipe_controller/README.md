@@ -34,7 +34,7 @@ Finger count uses the index, middle, ring, and pinky. The thumb is ignored. A po
 
 ## Bank channels
 
-Five banks of four channels. Banks 1–4 send on MIDI 1–16 (CC 1). Bank 5 sends on MIDI 1–4 (CC 2). Inactive banks collapse to a header. The active bank is outlined, and the other bank is dimmed. Default names are **X**, **Z** (on a square **X–Z pad**, starting at 64), **Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y and Scale use sliders.
+Five banks of four channels. Banks 1–4 send on MIDI 1–16 (CC 1). Bank 5 sends on MIDI 1–4 (CC 2). Inactive banks collapse to a header. The active bank is outlined, and the other bank is dimmed. Default names are **X**, **Z** (on a square **X–Z pad**, starting at 64), **Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y uses a slider. **Scale** uses a small isometric-style cube graphic (starts at 64); its size follows the value.
 
 **Playing.** Each bank has four channels with fixed gestures (priority: span, then index pinch, then position):
 
@@ -55,7 +55,7 @@ Open palm, fist, or thumb on the left do not enter these modes. Values stay wher
 | Scale strength | Percent. 100% means a full frame of gap between the pinched index fingertips carries Scale from 0 to 127. Default 200% |
 | Deadzone | Wrist travel from the X–Z grab, and frame-to-frame index motion for Y, ignored below this fraction of the frame |
 
-X, Z, Y, and Scale stay between 0 and 127. X and Z start at 64. Viewer colors, the color-indicator toggle, and these bank settings are stored in the browser’s local storage.
+X, Z, Y, and Scale stay between 0 and 127. X, Z, and Scale start at 64. Viewer colors, the color-indicator toggle, and these bank settings are stored in the browser’s local storage.
 
 **Choosing a bank.** Give a thumbs up with both hands at once to enter bank choice. The pose holds for a few frames, and holding it does not toggle again until either thumb drops. The selected channel clears, the right hand stops changing values, and every bank collapses to its header, in a muted blue, while waiting for a choice. Raise 1, 2, 3, or 4 fingers on the left hand to pick banks 1–4. An open palm picks bank 5. The picked bank turns bright blue with a dashed outline. Both thumbs up again locks into it. Locking without picking keeps the current bank. After locking, no channel is selected and every value stays where it was.
 

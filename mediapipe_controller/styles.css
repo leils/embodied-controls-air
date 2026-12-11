@@ -466,6 +466,58 @@ button:disabled {
   text-align: center;
 }
 
+.channel-scale .scale-cube-view {
+  justify-self: stretch;
+  width: 100%;
+}
+
+.scale-cube-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5.25rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.scale-cube {
+  --cube-scale: 0.55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.5rem;
+  height: 4.5rem;
+  transform: scale(var(--cube-scale));
+  transform-origin: center center;
+}
+
+.scale-cube-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scale-cube-face {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.scale-cube-face.left {
+  fill: rgba(74, 158, 255, 0.32);
+}
+
+.scale-cube-face.right {
+  fill: rgba(74, 158, 255, 0.48);
+}
+
+.scale-cube-face.top {
+  fill: rgba(74, 158, 255, 0.72);
+  stroke: rgba(74, 158, 255, 0.95);
+}
+
 .channel-check {
   display: flex;
   align-items: center;

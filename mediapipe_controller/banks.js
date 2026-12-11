@@ -32,7 +32,7 @@ function bankChannelsFor(el, bankNumber) {
       midiChannel,
       cc,
       selected: false,
-      value: 0,
+      value: n === 4 ? 64 : 0,
       row,
       xyBlock: null,
       nameEl: row.querySelector(".channel-name"),

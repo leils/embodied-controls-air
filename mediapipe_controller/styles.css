@@ -585,10 +585,37 @@ button:disabled {
 .midi-ch.midi-pulse {
   cursor: pointer;
   user-select: none;
+  border-radius: 3px;
+  padding: 0.1rem 0.25rem;
+  margin: -0.1rem -0.25rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .midi-ch.midi-pulse:hover {
-  color: var(--accent);
+  color: #9ff0bc;
+  background: rgba(61, 186, 106, 0.12);
+}
+
+@keyframes midi-pulse-flash {
+  0% {
+    color: #e8fff0;
+    background-color: rgba(61, 186, 106, 0.75);
+    box-shadow: 0 0 0 1px rgba(159, 240, 188, 0.85);
+  }
+  70% {
+    color: #3dba6a;
+    background-color: rgba(61, 186, 106, 0.28);
+    box-shadow: 0 0 0 1px rgba(61, 186, 106, 0.35);
+  }
+  100% {
+    color: var(--muted);
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.midi-ch.midi-pulse-flash {
+  animation: midi-pulse-flash 0.75s ease-out;
 }
 
 .midi {

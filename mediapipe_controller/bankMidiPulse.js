@@ -7,6 +7,19 @@ function midiLabelFor(channel) {
   return channel.row?.querySelector(".midi-ch");
 }
 
+function flashMidiLabel(label) {
+  label.classList.remove("midi-pulse-flash");
+  void label.offsetWidth;
+  label.classList.add("midi-pulse-flash");
+  label.addEventListener(
+    "animationend",
+    () => {
+      label.classList.remove("midi-pulse-flash");
+    },
+    { once: true }
+  );
+}
+
 /** Double-click a MIDI label to ping that channel on the wire. */
 export function mountMidiRegistrationPulses(channels) {
   for (const channel of channels) {
@@ -20,6 +33,7 @@ export function mountMidiRegistrationPulses(channels) {
     label.addEventListener("dblclick", (event) => {
       event.preventDefault();
       event.stopPropagation();
+      flashMidiLabel(label);
       pulseMidi(channel);
     });
   }

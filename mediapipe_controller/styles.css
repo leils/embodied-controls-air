@@ -345,6 +345,14 @@ button:disabled {
   letter-spacing: 0.04em;
 }
 
+.bank-header-clickable {
+  cursor: pointer;
+}
+
+.bank-header-clickable:hover {
+  color: var(--accent);
+}
+
 .bank.active:not(.choosing) .bank-header,
 .bank.pending .bank-header {
   color: var(--accent);
@@ -409,6 +417,8 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.28);
+  cursor: crosshair;
+  touch-action: none;
 }
 
 .bank-xy-dot {
@@ -480,6 +490,8 @@ button:disabled {
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.28);
   overflow: hidden;
+  cursor: ns-resize;
+  touch-action: none;
 }
 
 .scale-cube {
@@ -539,6 +551,11 @@ button:disabled {
 
 .channel input {
   pointer-events: none;
+}
+
+#bankPanel .channel input[type="range"] {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .channel-name {

@@ -234,7 +234,6 @@ export function createBankControl(channels) {
             ? `MIDI ${channel.midiChannel} · CC ${channel.cc}`
             : `MIDI ${channel.midiChannel}`;
         }
-        channel.nameEl?.addEventListener("click", (event) => event.preventDefault());
         continue;
       }
       if (!channel.row) {
@@ -242,10 +241,6 @@ export function createBankControl(channels) {
       }
       showMidiChannel(channel.row, channel.midiChannel, channel.cc);
       renderBankChannel(channel);
-      for (const input of channel.row.querySelectorAll("input")) {
-        input.addEventListener("click", (event) => event.preventDefault());
-        input.addEventListener("input", () => renderBankChannel(channel));
-      }
     }
     if (xyBlock) {
       renderBankXy(xyBlock, channels);

@@ -72,26 +72,65 @@ export function isPinching(landmarks) {
 function summarizeHand(index, results) {
   const landmarks = results.landmarks[index];
   const gesture = topCategory(results.gestures?.[index]);
+  const handed = topCategory(results.handedness?.[index]);
+  const handedness = handed?.categoryName ?? handed?.displayName ?? null;
   return {
     landmarks,
     gestureName: gesture?.categoryName ?? gesture?.displayName ?? "None",
     gestureScore: gesture?.score ?? 0,
     fingersUp: countFingersUp(landmarks),
     screenX: 1 - landmarks[0].x,
+    handedness,
   };
 }
 
+function assignByScreenPosition(hands) {
+  const sorted = [...hands].sort((a, b) => a.screenX - b.screenX);
+  if (sorted.length === 0) {
+    return { left: null, right: null };
+  }
+  if (sorted.length === 1) {
+    return sorted[0].screenX < 0.5
+      ? { left: sorted[0], right: null }
+      : { left: null, right: sorted[0] };
+  }
+  return { left: sorted[0], right: sorted[sorted.length - 1] };
+}
+
+/** Prefer MediaPipe handedness so a hand keeps its side when it crosses the frame. */
 export function assignHands(hands) {
-  hands = [...hands].sort((a, b) => a.screenX - b.screenX);
   if (hands.length === 0) {
     return { left: null, right: null };
   }
-  if (hands.length === 1) {
-    return hands[0].screenX < 0.5
-      ? { left: hands[0], right: null }
-      : { left: null, right: hands[0] };
+
+  const hasHandedness = hands.some((hand) => hand.handedness === "Left" || hand.handedness === "Right");
+  if (!hasHandedness) {
+    return assignByScreenPosition(hands);
   }
-  return { left: hands[0], right: hands[hands.length - 1] };
+
+  let left = null;
+  let right = null;
+  const extras = [];
+
+  for (const hand of hands) {
+    if (hand.handedness === "Left" && !left) {
+      left = hand;
+    } else if (hand.handedness === "Right" && !right) {
+      right = hand;
+    } else {
+      extras.push(hand);
+    }
+  }
+
+  for (const hand of extras) {
+    if (!left) {
+      left = hand;
+    } else if (!right) {
+      right = hand;
+    }
+  }
+
+  return { left, right };
 }
 
 export function isClosedFist(hand) {

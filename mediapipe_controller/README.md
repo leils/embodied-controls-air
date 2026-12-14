@@ -10,7 +10,7 @@ Webcam controller for five banks of channels. Channel names are editable. When a
 
 ## Individual channels
 
-Hands are assigned by side of the mirrored preview. Your left hand appears on the left.
+Hands are assigned by MediaPipe handedness (your left vs right), not by where they sit in the frame, so crossing the middle of the preview does not swap sides. Your left hand still appears on the left in the mirrored preview.
 
 | Hand | Gesture | Result |
 | --- | --- | --- |

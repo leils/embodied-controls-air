@@ -10,11 +10,13 @@ const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 
 const THUMB_TIP = 4;
-const INDEX_MCP = 5;
 export const INDEX_TIP = 8;
-const PINKY_MCP = 17;
 export const HOLD_FRAMES = 6;
-const PINCH_RATIO = 0.6;
+/** Thumb–index tip distance in normalized image coords (0–1). */
+const PINCH_GAP = 0.055;
+const PINCH_ENTER_GAP = 0.045;
+const PINCH_EXIT_GAP = 0.065;
+const pinchLatches = new Map();
 const FRAME_MARGIN = 0.1;
 
 const FINGERS = [
@@ -63,10 +65,42 @@ export function landmarkDistance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+function pinchTipGap(landmarks) {
+  return landmarkDistance(landmarks[THUMB_TIP], landmarks[INDEX_TIP]);
+}
+
+/** Instant geometric pinch (no hysteresis); useful for debugging. */
 export function isPinching(landmarks) {
-  const gap = landmarkDistance(landmarks[THUMB_TIP], landmarks[INDEX_TIP]);
-  const palm = landmarkDistance(landmarks[INDEX_MCP], landmarks[PINKY_MCP]);
-  return palm > 0 && gap / palm < PINCH_RATIO;
+  return pinchTipGap(landmarks) < PINCH_GAP;
+}
+
+function pinchTrackKey(hand, index) {
+  if (hand.handedness === "Left" || hand.handedness === "Right") {
+    return hand.handedness;
+  }
+  return `track${index}`;
+}
+
+function stepStabilizedPinch(landmarks, key) {
+  const gap = pinchTipGap(landmarks);
+  let latched = pinchLatches.get(key);
+  if (latched == null) {
+    latched = false;
+  }
+  if (latched) {
+    if (gap >= PINCH_EXIT_GAP) {
+      latched = false;
+    }
+  } else if (gap < PINCH_ENTER_GAP) {
+    latched = true;
+  }
+  pinchLatches.set(key, latched);
+  return latched;
+}
+
+/** Stabilized pinch from {@link readHands} (`hand.pinching`). */
+export function handIsPinching(hand) {
+  return Boolean(hand?.pinching);
 }
 
 function summarizeHand(index, results) {
@@ -210,7 +244,19 @@ export function createHoldCounter() {
 
 export function readHands(recognizer, videoEl) {
   const results = recognizer.recognizeForVideo(videoEl, performance.now());
-  const hands = (results.landmarks ?? []).map((_, index) => summarizeHand(index, results));
+  const activeKeys = new Set();
+  const hands = (results.landmarks ?? []).map((_, index) => {
+    const hand = summarizeHand(index, results);
+    const key = pinchTrackKey(hand, index);
+    activeKeys.add(key);
+    hand.pinching = stepStabilizedPinch(hand.landmarks, key);
+    return hand;
+  });
+  for (const key of pinchLatches.keys()) {
+    if (!activeKeys.has(key)) {
+      pinchLatches.delete(key);
+    }
+  }
   return { results, hands };
 }
 

@@ -2,7 +2,7 @@ import {
   HOLD_FRAMES,
   INDEX_TIP,
   isClosedFist,
-  isPinching,
+  handIsPinching,
   isThumbGesture,
   landmarkDistance,
 } from "./vision.js";
@@ -37,7 +37,7 @@ function deadzoneXY(dx, dy) {
 
 /** Pinch pose for control: thumb–index close, but not MediaPipe closed fist (fist also closes those tips). */
 function handPinchForControl(hand) {
-  return hand && isPinching(hand.landmarks) && !isClosedFist(hand);
+  return hand && handIsPinching(hand) && !isClosedFist(hand);
 }
 
 function bothHandsPinching(left, right) {

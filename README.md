@@ -7,6 +7,7 @@ Project goals:
 
 These tests are on the majority AI-generated with guidance; they are **not** considered production ready, and should be re-written & checked before full use. 
 
+- [Index size distance test](distance_test)
 - [Simple Mediapipe Demo/Test](mediapipe_demo)
 - [Web Midi Output test](webmidi_demo)
 - [Mediapipe Controls V1 -> Midi](mediapipe_controller)

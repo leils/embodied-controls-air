@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Index size distance test</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Index size distance test</h1>
+      <p class="subtitle">
+        Both hands, index only. Signed size difference (left − right): equal at lock → value rises
+        as sizes diverge; unequal at lock → value lowers as you converge or cross. Display-only.
+      </p>
+    </header>
+
+    <main>
+      <section class="viewer">
+        <div class="stage">
+          <video id="webcam" playsinline autoplay muted></video>
+          <canvas id="overlay"></canvas>
+        </div>
+        <div class="controls">
+          <button id="toggleCamera" type="button" disabled>Start camera</button>
+          <p id="status" class="status">Loading model…</p>
+        </div>
+        <p id="poseHint" class="pose-hint">Raise only your index finger on each hand.</p>
+      </section>
+
+      <aside class="signals">
+        <div class="signals-header">
+          <h2>Control</h2>
+          <span id="fps" class="fps">FPS: —</span>
+        </div>
+
+        <div class="value-block">
+          <p id="stateLabel" class="state-label">Waiting</p>
+          <p id="valueDisplay" class="value-display">64</p>
+          <div class="value-bar" aria-hidden="true">
+            <div id="valueFill" class="value-fill" style="width: 50.4%"></div>
+          </div>
+        </div>
+
+        <label class="slider-row">
+          <span>Strength (%)</span>
+          <input id="distStrength" type="range" min="1" max="1000" value="200" step="1" />
+          <output id="distStrengthOut">200</output>
+        </label>
+        <label class="slider-row">
+          <span>Deadzone (frame fraction)</span>
+          <input id="distDeadzone" type="range" min="0" max="10" value="2" step="1" />
+          <output id="distDeadzoneOut">0.020</output>
+        </label>
+
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <h3>Left hand</h3>
+            <p id="leftPose" class="pose-line">—</p>
+            <p id="leftSize" class="size-line">Size: —</p>
+            <p id="leftLock" class="lock-line">At lock: —</p>
+          </article>
+          <article class="metric-card">
+            <h3>Right hand</h3>
+            <p id="rightPose" class="pose-line">—</p>
+            <p id="rightSize" class="size-line">Size: —</p>
+            <p id="rightLock" class="lock-line">At lock: —</p>
+          </article>
+        </div>
+
+        <article class="gap-card">
+          <h3>Signed size diff (L − R)</h3>
+          <p id="lockMode">Lock mode: —</p>
+          <p id="gapNow">d (L − R): —</p>
+          <p id="gapLock">d₀ (L − R): —</p>
+          <p id="gapDelta">Control δ (normalized): —</p>
+        </article>
+      </aside>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

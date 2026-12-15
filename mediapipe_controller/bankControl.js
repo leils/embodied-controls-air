@@ -62,8 +62,8 @@ function desiredMode(left, right) {
 }
 
 /**
- * Gesture → channel mapping for channels 1–8 (see {@link classifyHand} priority).
- * Channels 9–17 are mounted but not driven here until later commits.
+ * Gesture → channel mapping (see {@link classifyHand} priority).
+ * Right finger poses 9–11; thumb pinches 12–17 wired in a later commit.
  */
 export function createBankControl(channels) {
   registerChannelGroup(channels);
@@ -76,6 +76,7 @@ export function createBankControl(channels) {
   let spanExitSpacingCooldown = 0;
   let wasBothHandsPinching = false;
   const leftPoseTrackY = new Map();
+  const rightPoseTrackY = new Map();
   let settleFrames = 0;
   let activeMode = "idle";
   let pendingMode = "idle";
@@ -172,24 +173,24 @@ export function createBankControl(channels) {
     }
   }
 
-  function applyLeftPose(left, channel) {
+  function applyFingerPose(hand, channel, trackMap) {
     if (!channel?.fingerCount) {
       return;
     }
-    if (!matchesFingerPose(left, channel.fingerCount)) {
-      leftPoseTrackY.delete(channel.number);
+    if (!matchesFingerPose(hand, channel.fingerCount)) {
+      trackMap.delete(channel.number);
       renderBankChannel(channel, { mapping: false });
       return;
     }
-    const y = left.landmarks[INDEX_TIP].y;
-    let trackY = leftPoseTrackY.get(channel.number);
+    const y = hand.landmarks[INDEX_TIP].y;
+    let trackY = trackMap.get(channel.number);
     if (trackY == null) {
-      leftPoseTrackY.set(channel.number, y);
+      trackMap.set(channel.number, y);
       renderBankChannel(channel, { mapping: true });
       return;
     }
     const deltaUp = trackY - y;
-    leftPoseTrackY.set(channel.number, y);
+    trackMap.set(channel.number, y);
     if (Math.abs(deltaUp) < channelDeadzoneValue()) {
       renderBankChannel(channel, { mapping: true });
       return;
@@ -238,9 +239,40 @@ export function createBankControl(channels) {
         leftClass.tier === "fingers" &&
         leftClass.fingerCount === channel.fingerCount
       ) {
-        applyLeftPose(left, channel);
+        applyFingerPose(left, channel, leftPoseTrackY);
       } else {
         leftPoseTrackY.delete(channel.number);
+        renderBankChannel(channel, { mapping: false });
+      }
+    }
+  }
+
+  function clearRightPoseChannels() {
+    for (const channel of channels) {
+      if (channel.kind === "pose" && channel.side === "right") {
+        rightPoseTrackY.delete(channel.number);
+        renderBankChannel(channel, { mapping: false });
+      }
+    }
+  }
+
+  function applyRightChannels(right) {
+    const rightClass = classifyHand(right);
+    if (!right || rightClass.tier === "thumbs" || rightClass.tier === "fist") {
+      clearRightPoseChannels();
+      return;
+    }
+    for (const channel of channels) {
+      if (channel.kind !== "pose" || channel.side !== "right") {
+        continue;
+      }
+      if (
+        rightClass.tier === "fingers" &&
+        rightClass.fingerCount === channel.fingerCount
+      ) {
+        applyFingerPose(right, channel, rightPoseTrackY);
+      } else {
+        rightPoseTrackY.delete(channel.number);
         renderBankChannel(channel, { mapping: false });
       }
     }
@@ -349,6 +381,7 @@ export function createBankControl(channels) {
   function update(left, right) {
     const mode = stepActiveMode(left, right);
     applyLeftChannels(left, right);
+    applyRightChannels(right);
 
     if (mode === "span") {
       applySpan(left, right);
@@ -374,6 +407,7 @@ export function createBankControl(channels) {
     spanExitSpacingCooldown = 0;
     wasBothHandsPinching = false;
     leftPoseTrackY.clear();
+    rightPoseTrackY.clear();
     settleFrames = 0;
     activeMode = "idle";
     pendingMode = "idle";

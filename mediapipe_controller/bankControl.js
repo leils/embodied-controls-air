@@ -20,6 +20,12 @@ const LEFT_SPACING_ARM_FRAMES = 8;
 /** Frames to ignore left Spacing after both-hand pinch releases. */
 const SPAN_EXIT_SPACING_COOLDOWN = 14;
 
+const PINCH_FINGER_TIP = {
+  middle: 12,
+  ring: 16,
+  pinky: 20,
+};
+
 function spanStrength() {
   return scaleStrengthValue();
 }
@@ -63,7 +69,7 @@ function desiredMode(left, right) {
 
 /**
  * Gesture → channel mapping (see {@link classifyHand} priority).
- * Right finger poses 9–11; thumb pinches 12–17 wired in a later commit.
+ * Channels 1–17: primary right modes, left/right poses, thumb–M/R/P pinches (12–17).
  */
 export function createBankControl(channels) {
   registerChannelGroup(channels);
@@ -77,6 +83,7 @@ export function createBankControl(channels) {
   let wasBothHandsPinching = false;
   const leftPoseTrackY = new Map();
   const rightPoseTrackY = new Map();
+  const thumbPinchTrackY = new Map();
   let settleFrames = 0;
   let activeMode = "idle";
   let pendingMode = "idle";
@@ -173,16 +180,13 @@ export function createBankControl(channels) {
     }
   }
 
-  function applyFingerPose(hand, channel, trackMap) {
-    if (!channel?.fingerCount) {
-      return;
-    }
-    if (!matchesFingerPose(hand, channel.fingerCount)) {
+  function applyFingerTipDelta(hand, channel, tipIndex, trackMap) {
+    if (!hand?.landmarks) {
       trackMap.delete(channel.number);
       renderBankChannel(channel, { mapping: false });
       return;
     }
-    const y = hand.landmarks[INDEX_TIP].y;
+    const y = hand.landmarks[tipIndex].y;
     let trackY = trackMap.get(channel.number);
     if (trackY == null) {
       trackMap.set(channel.number, y);
@@ -201,6 +205,18 @@ export function createBankControl(channels) {
     } else {
       renderBankChannel(channel, { mapping: true });
     }
+  }
+
+  function applyFingerPose(hand, channel, trackMap) {
+    if (!channel?.fingerCount) {
+      return;
+    }
+    if (!matchesFingerPose(hand, channel.fingerCount)) {
+      trackMap.delete(channel.number);
+      renderBankChannel(channel, { mapping: false });
+      return;
+    }
+    applyFingerTipDelta(hand, channel, INDEX_TIP, trackMap);
   }
 
   function clearLeftAuxChannels() {
@@ -254,6 +270,49 @@ export function createBankControl(channels) {
         renderBankChannel(channel, { mapping: false });
       }
     }
+  }
+
+  function clearThumbPinchChannels(side) {
+    for (const channel of channels) {
+      if (channel.kind !== "thumbPinch" || channel.side !== side) {
+        continue;
+      }
+      thumbPinchTrackY.delete(channel.number);
+      renderBankChannel(channel, { mapping: false });
+    }
+  }
+
+  function applySideThumbPinches(hand, side) {
+    const handClass = classifyHand(hand);
+    if (!hand || handClass.tier === "thumbs" || handClass.tier === "fist") {
+      clearThumbPinchChannels(side);
+      return;
+    }
+    for (const channel of channels) {
+      if (channel.kind !== "thumbPinch" || channel.side !== side) {
+        continue;
+      }
+      if (
+        handClass.tier === "pinch" &&
+        handClass.pinchFinger === channel.pinchFinger
+      ) {
+        const tipIndex = PINCH_FINGER_TIP[channel.pinchFinger];
+        applyFingerTipDelta(hand, channel, tipIndex, thumbPinchTrackY);
+      } else {
+        thumbPinchTrackY.delete(channel.number);
+        renderBankChannel(channel, { mapping: false });
+      }
+    }
+  }
+
+  function applyThumbPinchChannels(left, right) {
+    if (bothHandsIndexPinching(left, right)) {
+      clearThumbPinchChannels("left");
+      clearThumbPinchChannels("right");
+      return;
+    }
+    applySideThumbPinches(left, "left");
+    applySideThumbPinches(right, "right");
   }
 
   function applyRightChannels(right) {
@@ -382,6 +441,7 @@ export function createBankControl(channels) {
     const mode = stepActiveMode(left, right);
     applyLeftChannels(left, right);
     applyRightChannels(right);
+    applyThumbPinchChannels(left, right);
 
     if (mode === "span") {
       applySpan(left, right);
@@ -408,6 +468,7 @@ export function createBankControl(channels) {
     wasBothHandsPinching = false;
     leftPoseTrackY.clear();
     rightPoseTrackY.clear();
+    thumbPinchTrackY.clear();
     settleFrames = 0;
     activeMode = "idle";
     pendingMode = "idle";

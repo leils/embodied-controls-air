@@ -276,8 +276,7 @@ button:disabled {
   gap: 0.65rem;
 }
 
-.bank-left-channels,
-.bank-right-channels,
+.bank-finger-channels,
 .bank-pinch-channels {
   display: grid;
   gap: 0.5rem;
@@ -287,10 +286,15 @@ button:disabled {
   min-width: 0;
 }
 
-.bank-left-channels .channel,
-.bank-right-channels .channel {
-  min-width: 0;
-  grid-template-columns: minmax(0, auto) minmax(3.5rem, 1fr) auto;
+.bank-finger-channels .bank-pinch-columns {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .bank-finger-channels .bank-pinch-columns {
+    grid-template-columns: 1fr;
+  }
 }
 
 .bank-channel-group-label {
@@ -433,12 +437,20 @@ button:disabled {
   display: flex;
   align-items: stretch;
   gap: 0.5rem;
+  width: 100%;
+  /* ~2/3 of the previous ~394px primary row */
+  height: 16.5rem;
+  max-height: 16.5rem;
+  min-height: 0;
 }
 
 .bank-xy-block {
   flex: 1;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0.45rem;
   padding: 0.5rem;
   border: 1px solid var(--border);
@@ -478,8 +490,13 @@ button:disabled {
 
 .bank-xy {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  justify-self: center;
+  margin-inline: auto;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.28);
@@ -512,10 +529,13 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
+  justify-content: flex-start;
+  gap: 0.35rem;
   width: 4.5rem;
   flex: none;
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
 }
 
 .channel-y .channel-check {
@@ -529,12 +549,19 @@ button:disabled {
   text-align: center;
 }
 
+.channel-y .channel-check,
+.channel-y output {
+  flex: 0 0 auto;
+}
+
 .channel-y input[type="range"] {
   writing-mode: vertical-lr;
   direction: rtl;
   width: 1.4rem;
-  flex: 1;
-  min-height: 6rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  align-self: stretch;
 }
 
 .channel-y output {

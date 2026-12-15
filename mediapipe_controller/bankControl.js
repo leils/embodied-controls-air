@@ -22,6 +22,10 @@ import {
 
 /** Frames a new control pose must hold before switching away from the current mode. */
 const MODE_SWITCH_FRAMES = 8;
+/** Frames left-only Spacing must hold before it arms (avoids flicker after both-hand pinch). */
+const LEFT_SPACING_ARM_FRAMES = 8;
+/** Frames to ignore left Spacing after both-hand pinch releases. */
+const SPAN_EXIT_SPACING_COOLDOWN = 14;
 
 function spanStrength() {
   return scaleStrengthValue();
@@ -43,6 +47,11 @@ function handPinchForControl(hand) {
 
 function bothHandsPinching(left, right) {
   return handPinchForControl(left) && handPinchForControl(right);
+}
+
+/** Left Spacing: only when the left pinches and the right is not pinching (both-hand → Scale instead). */
+function leftOnlyPinching(left, right) {
+  return handPinchForControl(left) && !handPinchForControl(right);
 }
 
 function desiredMode(left, right) {
@@ -82,6 +91,10 @@ export function createBankControl(channels) {
   let posGrab = null;
   let trackY = null;
   let spanGrab = null;
+  let trackSpacingY = null;
+  let spacingArmFrames = 0;
+  let spanExitSpacingCooldown = 0;
+  let wasBothHandsPinching = false;
   const leftPoseTrackY = new Map();
   let settleFrames = 0;
   let activeMode = "idle";
@@ -118,20 +131,65 @@ export function createBankControl(channels) {
     spanGrab = null;
   }
 
-  function applyLeftSpacing(left) {
+  function tickSpanSpacingCooldown(left, right) {
+    const both = bothHandsPinching(left, right);
+    if (wasBothHandsPinching && !both) {
+      spanExitSpacingCooldown = SPAN_EXIT_SPACING_COOLDOWN;
+    }
+    wasBothHandsPinching = both;
+    if (both) {
+      spanExitSpacingCooldown = SPAN_EXIT_SPACING_COOLDOWN;
+      spacingArmFrames = 0;
+      trackSpacingY = null;
+      return;
+    }
+    if (spanExitSpacingCooldown > 0) {
+      spanExitSpacingCooldown -= 1;
+    }
+  }
+
+  function spacingPinchActive(left, right) {
+    return (
+      spanExitSpacingCooldown === 0 &&
+      leftOnlyPinching(left, right)
+    );
+  }
+
+  function applyLeftSpacing(left, right) {
     const channel = ch(5);
     if (!channel) {
       return;
     }
-    const active = Boolean(left) && handIsPinching(left) && !isClosedFist(left);
-    if (!active) {
+    if (!spacingPinchActive(left, right)) {
+      spacingArmFrames = 0;
+      trackSpacingY = null;
       renderBankChannel(channel, { mapping: false });
       return;
     }
+    spacingArmFrames += 1;
     const y = left.landmarks[INDEX_TIP].y;
-    const value = clampChannelValue(Math.round((1 - y) * 127));
-    setChannelValue(channel, value);
-    renderBankChannel(channel, { mapping: true });
+    if (spacingArmFrames < LEFT_SPACING_ARM_FRAMES) {
+      trackSpacingY = null;
+      renderBankChannel(channel, { mapping: false });
+      return;
+    }
+    if (trackSpacingY == null) {
+      trackSpacingY = y;
+      renderBankChannel(channel, { mapping: true });
+      return;
+    }
+    const deltaUp = trackSpacingY - y;
+    trackSpacingY = y;
+    if (Math.abs(deltaUp) < channelDeadzoneValue()) {
+      renderBankChannel(channel, { mapping: true });
+      return;
+    }
+    const value = clampChannelValue(Math.round(channel.value + deltaUp * yStrengthValue()));
+    if (setChannelValue(channel, value)) {
+      renderBankChannel(channel, { mapping: true });
+    } else {
+      renderBankChannel(channel, { mapping: true });
+    }
   }
 
   function applyLeftPose(left, channel) {
@@ -164,8 +222,22 @@ export function createBankControl(channels) {
     }
   }
 
-  function applyLeftChannels(left) {
-    applyLeftSpacing(left);
+  function applyLeftChannels(left, right) {
+    tickSpanSpacingCooldown(left, right);
+    if (bothHandsPinching(left, right)) {
+      const spacing = ch(5);
+      if (spacing) {
+        renderBankChannel(spacing, { mapping: false });
+      }
+      for (const channel of channels) {
+        if (channel.kind === "pose") {
+          leftPoseTrackY.delete(channel.number);
+          renderBankChannel(channel, { mapping: false });
+        }
+      }
+      return;
+    }
+    applyLeftSpacing(left, right);
     for (const channel of channels) {
       if (channel.kind === "pose") {
         applyLeftPose(left, channel);
@@ -183,6 +255,9 @@ export function createBankControl(channels) {
     }
     if (pendingModeFrames < MODE_SWITCH_FRAMES || pendingMode === activeMode) {
       return activeMode;
+    }
+    if (activeMode === "span" && next !== "span") {
+      spanExitSpacingCooldown = Math.max(spanExitSpacingCooldown, SPAN_EXIT_SPACING_COOLDOWN);
     }
     activeMode = pendingMode;
     clearGrabs();
@@ -274,8 +349,8 @@ export function createBankControl(channels) {
 
   /** Returns a short mode label and motion hint for the readout. */
   function update(left, right) {
-    applyLeftChannels(left);
     const mode = stepActiveMode(left, right);
+    applyLeftChannels(left, right);
 
     if (mode === "span") {
       applySpan(left, right);
@@ -296,6 +371,10 @@ export function createBankControl(channels) {
 
   function reset() {
     clearGrabs();
+    trackSpacingY = null;
+    spacingArmFrames = 0;
+    spanExitSpacingCooldown = 0;
+    wasBothHandsPinching = false;
     leftPoseTrackY.clear();
     settleFrames = 0;
     activeMode = "idle";

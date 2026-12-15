@@ -12,11 +12,18 @@ const MODEL_URL =
 const THUMB_TIP = 4;
 export const INDEX_TIP = 8;
 export const HOLD_FRAMES = 6;
-/** Thumb–index tip distance in normalized image coords (0–1). */
+/** Thumb–finger tip distance in normalized image coords (0–1). */
 const PINCH_GAP = 0.055;
 const PINCH_ENTER_GAP = 0.045;
 const PINCH_EXIT_GAP = 0.065;
 const pinchLatches = new Map();
+
+const PINCH_FINGERS = [
+  { name: "index", tip: INDEX_TIP },
+  { name: "middle", tip: 12 },
+  { name: "ring", tip: 16 },
+  { name: "pinky", tip: 20 },
+];
 const FRAME_MARGIN = 0.1;
 
 const FINGERS = [
@@ -65,24 +72,25 @@ export function landmarkDistance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function pinchTipGap(landmarks) {
-  return landmarkDistance(landmarks[THUMB_TIP], landmarks[INDEX_TIP]);
+function pinchTipGap(landmarks, fingerTip = INDEX_TIP) {
+  return landmarkDistance(landmarks[THUMB_TIP], landmarks[fingerTip]);
 }
 
-/** Instant geometric pinch (no hysteresis); useful for debugging. */
+/** Instant geometric thumb–index pinch (no hysteresis); useful for debugging. */
 export function isPinching(landmarks) {
-  return pinchTipGap(landmarks) < PINCH_GAP;
+  return pinchTipGap(landmarks, INDEX_TIP) < PINCH_GAP;
 }
 
-function pinchTrackKey(hand, index) {
-  if (hand.handedness === "Left" || hand.handedness === "Right") {
-    return hand.handedness;
-  }
-  return `track${index}`;
+function pinchTrackKey(hand, index, fingerName) {
+  const base =
+    hand.handedness === "Left" || hand.handedness === "Right"
+      ? hand.handedness
+      : `track${index}`;
+  return `${base}:${fingerName}`;
 }
 
-function stepStabilizedPinch(landmarks, key) {
-  const gap = pinchTipGap(landmarks);
+function stepStabilizedPinch(landmarks, key, fingerTip) {
+  const gap = pinchTipGap(landmarks, fingerTip);
   let latched = pinchLatches.get(key);
   if (latched == null) {
     latched = false;
@@ -98,7 +106,36 @@ function stepStabilizedPinch(landmarks, key) {
   return latched;
 }
 
-/** Stabilized pinch from {@link readHands} (`hand.pinching`). */
+/** Stabilized thumb–finger pinch from {@link readHands} (`hand.pinches`). */
+export function handThumbPinch(hand, finger) {
+  const name = finger === "pink" ? "pinky" : finger;
+  return Boolean(hand?.pinches?.[name]);
+}
+
+/**
+ * Among latched pinches on this hand, return the finger with smallest tip gap.
+ * Ties favor index, then middle, ring, pinky.
+ */
+export function activeThumbPinch(hand) {
+  if (!hand?.pinches || !hand.landmarks) {
+    return null;
+  }
+  let best = null;
+  let bestGap = Infinity;
+  for (const { name, tip } of PINCH_FINGERS) {
+    if (!hand.pinches[name]) {
+      continue;
+    }
+    const gap = pinchTipGap(hand.landmarks, tip);
+    if (gap < bestGap) {
+      bestGap = gap;
+      best = name;
+    }
+  }
+  return best;
+}
+
+/** Stabilized thumb–index pinch from {@link readHands} (`hand.pinching`). */
 export function handIsPinching(hand) {
   return Boolean(hand?.pinching);
 }
@@ -247,9 +284,14 @@ export function readHands(recognizer, videoEl) {
   const activeKeys = new Set();
   const hands = (results.landmarks ?? []).map((_, index) => {
     const hand = summarizeHand(index, results);
-    const key = pinchTrackKey(hand, index);
-    activeKeys.add(key);
-    hand.pinching = stepStabilizedPinch(hand.landmarks, key);
+    const pinches = {};
+    for (const { name, tip } of PINCH_FINGERS) {
+      const key = pinchTrackKey(hand, index, name);
+      activeKeys.add(key);
+      pinches[name] = stepStabilizedPinch(hand.landmarks, key, tip);
+    }
+    hand.pinches = pinches;
+    hand.pinching = pinches.index;
     return hand;
   });
   for (const key of pinchLatches.keys()) {

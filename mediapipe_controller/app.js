@@ -5,7 +5,7 @@ import {
   clearOverlay,
   assignHands,
   fingerFlags,
-  isPinching,
+  handIsPinching,
   isThumbUp,
   isClosedFist,
 } from "./vision.js";
@@ -116,8 +116,8 @@ function applyFingerSegs(segs, hand) {
 
 function applyHandIndicator(el, segs, hand) {
   const present = Boolean(hand);
-  const pinching = present && isPinching(hand.landmarks);
-  const fist = present && !pinching && isClosedFist(hand);
+  const fist = present && isClosedFist(hand);
+  const pinching = present && !fist && handIsPinching(hand);
   el.classList.toggle("present", present);
   el.classList.toggle("pinching", pinching);
   el.classList.toggle("fist", fist);

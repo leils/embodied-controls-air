@@ -4,7 +4,7 @@ import {
   assignHands,
   bothFists,
   isClosedFist,
-  isPinching,
+  handIsPinching,
   landmarkDistance,
 } from "./vision.js";
 import { sendMidi, showMidiChannel } from "./midi.js";
@@ -80,7 +80,7 @@ function selectPinchChannel(number) {
 }
 
 function pinchSpanUpdate(hands, currentValue) {
-  if (hands.length < 2 || !hands.every((hand) => isPinching(hand.landmarks))) {
+  if (hands.length < 2 || !hands.every((hand) => handIsPinching(hand))) {
     pinchGrab = null;
     return { active: false, value: currentValue };
   }
@@ -173,7 +173,7 @@ function describePinch(hands, pinch) {
     readoutEl.textContent = `Pinch: need both hands · ${pinchValue}`;
     return;
   }
-  const pose = hands.map((hand) => (isPinching(hand.landmarks) ? "pinch" : "open")).join(" + ");
+  const pose = hands.map((hand) => (handIsPinching(hand) ? "pinch" : "open")).join(" + ");
   if (!pinch.active) {
     readoutEl.textContent = `Pinch: ${pose} · hold ${pinchValue}`;
     return;

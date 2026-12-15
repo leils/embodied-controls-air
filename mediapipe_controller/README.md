@@ -10,7 +10,7 @@ Webcam controller for five banks of channels. Channel names are editable. When a
 
 ## Individual channels
 
-Hands are assigned by side of the mirrored preview. Your left hand appears on the left.
+Hands are assigned by MediaPipe handedness (your left vs right), not by where they sit in the frame, so crossing the middle of the preview does not swap sides. Your left hand still appears on the left in the mirrored preview.
 
 | Hand | Gesture | Result |
 | --- | --- | --- |
@@ -36,15 +36,15 @@ Finger count uses the index, middle, ring, and pinky. The thumb is ignored. A po
 
 Five banks of four channels. Banks 1–4 send on MIDI 1–16 (CC 1). Bank 5 sends on MIDI 1–4 (CC 2). Inactive banks collapse to a header. The active bank is outlined, and the other bank is dimmed. Default names are **X**, **Z** (on a square **X–Z pad**, starting at 64), **Y**, and **Scale**; the pad shows dot position and a numeric readout, and Channel Y uses a slider. **Scale** uses a small isometric-style cube graphic (starts at 64); its size follows the value.
 
-**Playing.** Each bank has four channels with fixed gestures (priority: span, then index pinch, then position):
+**Playing.** While a bank is active, the **right hand** picks the control. The left hand is not used for X, Y, or Z (only both-hand pinch for Scale, and bank selection uses the left hand as before). Gestures are debounced briefly so a quick pose change does not flicker between modes. Priority: both pinch, then right pinch, then right fist.
 
-| Left | Right | Channels | Control |
-| --- | --- | --- | --- |
-| 1 finger up | Closed fist | X, Z | Right **wrist** moves in the frame: Channel X rises to your right and falls to your left; Channel Z follows vertical travel (up rises, down falls). Relative to values at fist grab, with **Strength** and **Deadzone** |
-| 2 fingers up | Pinching | Y | Right **index height**, relative moves like Individual channels; **Pinch clutch** applies |
-| (pinching) | (pinching) | Scale | **Index-tip distance** between hands, relative span with **Span strength** |
+| Right hand | Channels | Control |
+| --- | --- | --- |
+| Closed fist | X, Z | **Wrist** moves in the frame: X rises to your right, Z rises as you move up. Relative to values at fist grab, with **XZ strength** and **Deadzone** |
+| Pinching (not a closed fist) | Y | Thumb and index together with other fingers open; **index fingertip** height controls Y (**Y strength**, **Deadzone**). A closed fist controls X/Z instead, even if thumb and index are close. |
+| Both hands pinching | Scale | **Index-tip distance** between hands (**Scale strength**) |
 
-Open palm, fist, or thumb on the left do not enter these modes. Values stay where they are when you release a grab. Only the **active** bank receives updates.
+Values stay where they are when you release a grab. Only the **active** bank receives updates.
 
 **Settings** (Banks):
 

@@ -5,7 +5,7 @@ import {
   createHoldCounter,
   isClosedFist,
   isOpenPalm,
-  isPinching,
+  handIsPinching,
   isThumbGesture,
 } from "./vision.js";
 import { sendMidi, showMidiChannel } from "./midi.js";
@@ -238,7 +238,7 @@ export function describeRight(right, motion) {
   if (motion === "fist" || motion === "thumb") {
     return `Right: ${motion}`;
   }
-  if (pinchClutchInput?.checked && !isPinching(right.landmarks)) {
+  if (pinchClutchInput?.checked && !handIsPinching(right)) {
     return "Right: pinch to move";
   }
   return `Right index: ${motion}`;
@@ -336,7 +336,7 @@ export function createChannelControl(channels) {
       trackY = null;
       return frozenLabel;
     }
-    if (pinchClutchInput?.checked && !isPinching(right.landmarks)) {
+    if (pinchClutchInput?.checked && !handIsPinching(right)) {
       trackY = null;
       return "—";
     }

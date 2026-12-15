@@ -1,9 +1,9 @@
 import {
   HOLD_FRAMES,
   INDEX_TIP,
+  fingerFlags,
   isClosedFist,
-  isOpenPalm,
-  isPinching,
+  handIsPinching,
   isThumbGesture,
   landmarkDistance,
 } from "./vision.js";
@@ -20,6 +20,9 @@ import {
   setChannelValue,
 } from "./channels.js";
 
+/** Frames a new control pose must hold before switching away from the current mode. */
+const MODE_SWITCH_FRAMES = 8;
+
 function spanStrength() {
   return scaleStrengthValue();
 }
@@ -33,27 +36,45 @@ function deadzoneXY(dx, dy) {
   return { dx, dy };
 }
 
-/** Left finger count for bank playing modes (not bank pick). */
-function leftPlayFingers(left) {
-  if (!left || isClosedFist(left) || isOpenPalm(left) || isThumbGesture(left)) {
-    return null;
-  }
-  if (isPinching(left.landmarks)) {
-    return null;
-  }
-  const count = left.fingersUp;
-  if (count === 1 || count === 2) {
-    return count;
-  }
-  return null;
+/** Pinch pose for control: thumb–index close, but not MediaPipe closed fist (fist also closes those tips). */
+function handPinchForControl(hand) {
+  return hand && handIsPinching(hand) && !isClosedFist(hand);
 }
 
 function bothHandsPinching(left, right) {
-  return left && right && isPinching(left.landmarks) && isPinching(right.landmarks);
+  return handPinchForControl(left) && handPinchForControl(right);
+}
+
+function desiredMode(left, right) {
+  if (bothHandsPinching(left, right)) {
+    return "span";
+  }
+  if (right && isClosedFist(right)) {
+    return "position";
+  }
+  if (handPinchForControl(right)) {
+    return "index";
+  }
+  return "idle";
+}
+
+function leftMatchesFingerPose(left, fingerCount) {
+  if (!left || isClosedFist(left)) {
+    return false;
+  }
+  const flags = fingerFlags(left.landmarks);
+  for (let i = 0; i < 4; i += 1) {
+    if (flags[i] !== i < fingerCount) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**
- * Fixed gesture → channel mapping for one bank (four channels).
+ * Fixed gesture → channel mapping for one bank (eight channels).
+ * Right fist → X/Z, right pinch → Y, both pinches → Scale.
+ * Left pinch height → Spacing; left finger poses → unnamed channels 6–8.
  */
 export function createBankControl(channels) {
   registerChannelGroup(channels);
@@ -61,8 +82,11 @@ export function createBankControl(channels) {
   let posGrab = null;
   let trackY = null;
   let spanGrab = null;
+  const leftPoseTrackY = new Map();
   let settleFrames = 0;
-  let lastMode = "idle";
+  let activeMode = "idle";
+  let pendingMode = "idle";
+  let pendingModeFrames = 0;
 
   function ch(n) {
     return channels.find((channel) => channel.number === n);
@@ -88,19 +112,96 @@ export function createBankControl(channels) {
     }
   }
 
-  function applyPosition(left, right) {
-    if (leftPlayFingers(left) !== 1 || !right) {
+  function clearGrabs() {
+    posGrab = null;
+    trackY = null;
+    spanGrab = null;
+  }
+
+  function applyLeftSpacing(left) {
+    const channel = ch(5);
+    if (!channel) {
+      return;
+    }
+    const active = Boolean(left) && handIsPinching(left) && !isClosedFist(left);
+    if (!active) {
+      renderBankChannel(channel, { mapping: false });
+      return;
+    }
+    const y = left.landmarks[INDEX_TIP].y;
+    const value = clampChannelValue(Math.round((1 - y) * 127));
+    setChannelValue(channel, value);
+    renderBankChannel(channel, { mapping: true });
+  }
+
+  function applyLeftPose(left, channel) {
+    if (!channel?.fingerCount) {
+      return;
+    }
+    if (!leftMatchesFingerPose(left, channel.fingerCount)) {
+      leftPoseTrackY.delete(channel.number);
+      renderBankChannel(channel, { mapping: false });
+      return;
+    }
+    const y = left.landmarks[INDEX_TIP].y;
+    let trackY = leftPoseTrackY.get(channel.number);
+    if (trackY == null) {
+      leftPoseTrackY.set(channel.number, y);
+      renderBankChannel(channel, { mapping: true });
+      return;
+    }
+    const deltaUp = trackY - y;
+    leftPoseTrackY.set(channel.number, y);
+    if (Math.abs(deltaUp) < channelDeadzoneValue()) {
+      renderBankChannel(channel, { mapping: true });
+      return;
+    }
+    const value = clampChannelValue(Math.round(channel.value + deltaUp * yStrengthValue()));
+    if (setChannelValue(channel, value)) {
+      renderBankChannel(channel, { mapping: true });
+    } else {
+      renderBankChannel(channel, { mapping: true });
+    }
+  }
+
+  function applyLeftChannels(left) {
+    applyLeftSpacing(left);
+    for (const channel of channels) {
+      if (channel.kind === "pose") {
+        applyLeftPose(left, channel);
+      }
+    }
+  }
+
+  function stepActiveMode(left, right) {
+    const next = desiredMode(left, right);
+    if (next === pendingMode) {
+      pendingModeFrames += 1;
+    } else {
+      pendingMode = next;
+      pendingModeFrames = 1;
+    }
+    if (pendingModeFrames < MODE_SWITCH_FRAMES || pendingMode === activeMode) {
+      return activeMode;
+    }
+    activeMode = pendingMode;
+    clearGrabs();
+    settleFrames = 0;
+    renderAll(activeMode);
+    return activeMode;
+  }
+
+  function applyPosition(right) {
+    if (!right || !isClosedFist(right)) {
       posGrab = null;
       if (right && !isClosedFist(right)) {
         settleFrames = Math.max(settleFrames, HOLD_FRAMES);
       }
       return false;
     }
-    if (!isClosedFist(right)) {
+    if (isThumbGesture(right)) {
       posGrab = null;
-      if (isThumbGesture(right)) {
-        settleFrames = HOLD_FRAMES;
-      }
+      settleFrames = HOLD_FRAMES;
       return false;
     }
     if (settleFrames > 0) {
@@ -129,8 +230,8 @@ export function createBankControl(channels) {
     return true;
   }
 
-  function applyIndexPinch(left, right) {
-    if (leftPlayFingers(left) !== 2 || !right) {
+  function applyIndexPinch(right) {
+    if (!handPinchForControl(right)) {
       trackY = null;
       return false;
     }
@@ -173,54 +274,39 @@ export function createBankControl(channels) {
 
   /** Returns a short mode label and motion hint for the readout. */
   function update(left, right) {
-    if (bothHandsPinching(left, right)) {
-      posGrab = null;
-      trackY = null;
+    applyLeftChannels(left);
+    const mode = stepActiveMode(left, right);
+
+    if (mode === "span") {
       applySpan(left, right);
-      if (lastMode !== "span") {
-        renderAll("span");
-      }
-      lastMode = "span";
       return { mode: "span", motion: "both pinch" };
     }
-    if (leftPlayFingers(left) === 2 && right && isPinching(right.landmarks)) {
-      posGrab = null;
-      spanGrab = null;
-      applyIndexPinch(left, right);
-      if (lastMode !== "index") {
-        renderAll("index");
-      }
-      lastMode = "index";
+    if (mode === "index") {
+      applyIndexPinch(right);
       return { mode: "index", motion: "index y" };
     }
-    if (leftPlayFingers(left) === 1 && right && isClosedFist(right)) {
-      trackY = null;
-      spanGrab = null;
-      applyPosition(left, right);
-      if (lastMode !== "position") {
-        renderAll("position");
-      }
-      lastMode = "position";
+    if (mode === "position") {
+      applyPosition(right);
       return { mode: "position", motion: "fist xy" };
     }
 
-    trackY = null;
-    spanGrab = null;
-    posGrab = null;
-    if (lastMode !== "idle") {
-      renderAll("idle");
-    }
-    lastMode = "idle";
+    clearGrabs();
     return { mode: "idle", motion: "—" };
   }
 
   function reset() {
-    posGrab = null;
-    trackY = null;
-    spanGrab = null;
+    clearGrabs();
+    leftPoseTrackY.clear();
     settleFrames = 0;
-    lastMode = "idle";
+    activeMode = "idle";
+    pendingMode = "idle";
+    pendingModeFrames = 0;
     renderAll("idle");
+    for (const channel of channels) {
+      if (channel.number >= 5) {
+        renderBankChannel(channel, { mapping: false });
+      }
+    }
   }
 
   function mount() {

@@ -3,6 +3,7 @@ import { createBankControl } from "./bankControl.js";
 import { mountMidiRegistrationPulses } from "./bankMidiPulse.js";
 import { mountBankHeaderClicks, mountBankMouseControls } from "./bankMouse.js";
 import { describeLeft, leftIntent } from "./channels.js";
+import { describeHandGesture } from "./bankGestures.js";
 
 const BANK_COUNT = 5;
 const CHANNELS_PER_BANK = 8;
@@ -167,7 +168,7 @@ export function updateBanks(hands) {
         : result.mode === "span"
           ? "Scale"
           : "idle";
-  readoutEl.textContent = `Bank ${active.number} · ${describeLeft(left)} · ${modeLabel} · ${active.control.describeValues()}`;
+  readoutEl.textContent = `Bank ${active.number} · ${describeHandGesture(left, "left")} · ${describeHandGesture(right, "right")} · ${modeLabel} · ${active.control.describeValues()}`;
 }
 
 export function selectBankByMouse(number) {

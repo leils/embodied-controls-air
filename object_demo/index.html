@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Object demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Object demo</h1>
+      <p class="subtitle">Raise only the index finger on each hand. Left index → top of Y, right index → bottom of Y.</p>
+    </header>
+
+    <main>
+      <section class="camera-panel">
+        <div class="stage">
+          <video id="webcam" playsinline autoplay muted></video>
+          <canvas id="overlay"></canvas>
+        </div>
+        <div class="controls">
+          <button id="toggleCamera" type="button" disabled>Start camera</button>
+          <p id="status" class="status">Loading model…</p>
+        </div>
+        <p id="readout" class="readout">Waiting for camera…</p>
+      </section>
+
+      <section class="object-panel" aria-label="3D object">
+        <div class="object-scene" id="objectScene">
+          <div class="object-pivot" id="objectPivot">
+            <div class="axis axis-x" aria-hidden="true"><span class="axis-label">X</span></div>
+            <div class="axis axis-y" aria-hidden="true"><span class="axis-label">Y</span></div>
+            <div class="axis axis-z" aria-hidden="true"><span class="axis-label">Z</span></div>
+            <div class="y-handle y-handle-top" id="yHandleTop" aria-hidden="true"></div>
+            <div class="y-handle y-handle-bottom" id="yHandleBottom" aria-hidden="true"></div>
+            <div class="cube" id="cube">
+              <div class="face face-front"></div>
+              <div class="face face-back"></div>
+              <div class="face face-right"></div>
+              <div class="face face-left"></div>
+              <div class="face face-top"></div>
+              <div class="face face-bottom"></div>
+            </div>
+          </div>
+        </div>
+        <dl class="metrics">
+          <div><dt>Control</dt><dd id="metricActive">off</dd></div>
+          <div><dt>Y span</dt><dd id="metricSpan">—</dd></div>
+          <div><dt>Yaw</dt><dd id="metricYaw">—</dd></div>
+          <div><dt>Pitch</dt><dd id="metricPitch">—</dd></div>
+        </dl>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

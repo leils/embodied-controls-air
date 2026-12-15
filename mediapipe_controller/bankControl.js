@@ -1,12 +1,5 @@
-import {
-  HOLD_FRAMES,
-  INDEX_TIP,
-  fingerFlags,
-  isClosedFist,
-  handIsPinching,
-  isThumbGesture,
-  landmarkDistance,
-} from "./vision.js";
+import { HOLD_FRAMES, INDEX_TIP, landmarkDistance } from "./vision.js";
+import { classifyHand, matchesFingerPose } from "./bankGestures.js";
 import { showMidiChannel } from "./midi.js";
 import {
   channelDeadzoneValue,
@@ -40,50 +33,37 @@ function deadzoneXY(dx, dy) {
   return { dx, dy };
 }
 
-/** Pinch pose for control: thumb–index close, but not MediaPipe closed fist (fist also closes those tips). */
-function handPinchForControl(hand) {
-  return hand && handIsPinching(hand) && !isClosedFist(hand);
+function isIndexPinchTier(hand) {
+  const c = classifyHand(hand);
+  return c.tier === "pinch" && c.pinchFinger === "index";
 }
 
-function bothHandsPinching(left, right) {
-  return handPinchForControl(left) && handPinchForControl(right);
+function bothHandsIndexPinching(left, right) {
+  return isIndexPinchTier(left) && isIndexPinchTier(right);
 }
 
-/** Left Spacing: only when the left pinches and the right is not pinching (both-hand → Scale instead). */
-function leftOnlyPinching(left, right) {
-  return handPinchForControl(left) && !handPinchForControl(right);
+/** Left Spacing: left index pinch only; both-hand index → Scale instead. */
+function leftOnlyIndexPinching(left, right) {
+  return isIndexPinchTier(left) && !isIndexPinchTier(right);
 }
 
 function desiredMode(left, right) {
-  if (bothHandsPinching(left, right)) {
+  if (bothHandsIndexPinching(left, right)) {
     return "span";
   }
-  if (right && isClosedFist(right)) {
+  const rightClass = classifyHand(right);
+  if (rightClass.tier === "fist") {
     return "position";
   }
-  if (handPinchForControl(right)) {
+  if (rightClass.tier === "pinch" && rightClass.pinchFinger === "index") {
     return "index";
   }
   return "idle";
 }
 
-function leftMatchesFingerPose(left, fingerCount) {
-  if (!left || isClosedFist(left)) {
-    return false;
-  }
-  const flags = fingerFlags(left.landmarks);
-  for (let i = 0; i < 4; i += 1) {
-    if (flags[i] !== i < fingerCount) {
-      return false;
-    }
-  }
-  return true;
-}
-
 /**
- * Fixed gesture → channel mapping for one bank (eight channels).
- * Right fist → X/Z, right pinch → Y, both pinches → Scale.
- * Left pinch height → Spacing; left finger poses → unnamed channels 6–8.
+ * Gesture → channel mapping for channels 1–8 (see {@link classifyHand} priority).
+ * Channels 9–17 are mounted but not driven here until later commits.
  */
 export function createBankControl(channels) {
   registerChannelGroup(channels);
@@ -132,7 +112,7 @@ export function createBankControl(channels) {
   }
 
   function tickSpanSpacingCooldown(left, right) {
-    const both = bothHandsPinching(left, right);
+    const both = bothHandsIndexPinching(left, right);
     if (wasBothHandsPinching && !both) {
       spanExitSpacingCooldown = SPAN_EXIT_SPACING_COOLDOWN;
     }
@@ -151,7 +131,7 @@ export function createBankControl(channels) {
   function spacingPinchActive(left, right) {
     return (
       spanExitSpacingCooldown === 0 &&
-      leftOnlyPinching(left, right)
+      leftOnlyIndexPinching(left, right)
     );
   }
 
@@ -196,7 +176,7 @@ export function createBankControl(channels) {
     if (!channel?.fingerCount) {
       return;
     }
-    if (!leftMatchesFingerPose(left, channel.fingerCount)) {
+    if (!matchesFingerPose(left, channel.fingerCount)) {
       leftPoseTrackY.delete(channel.number);
       renderBankChannel(channel, { mapping: false });
       return;
@@ -222,25 +202,46 @@ export function createBankControl(channels) {
     }
   }
 
+  function clearLeftAuxChannels() {
+    const spacing = ch(5);
+    if (spacing) {
+      spacingArmFrames = 0;
+      trackSpacingY = null;
+      renderBankChannel(spacing, { mapping: false });
+    }
+    for (const channel of channels) {
+      if (channel.kind === "pose" && channel.side === "left") {
+        leftPoseTrackY.delete(channel.number);
+        renderBankChannel(channel, { mapping: false });
+      }
+    }
+  }
+
   function applyLeftChannels(left, right) {
     tickSpanSpacingCooldown(left, right);
-    if (bothHandsPinching(left, right)) {
-      const spacing = ch(5);
-      if (spacing) {
-        renderBankChannel(spacing, { mapping: false });
-      }
-      for (const channel of channels) {
-        if (channel.kind === "pose" && channel.side === "left") {
-          leftPoseTrackY.delete(channel.number);
-          renderBankChannel(channel, { mapping: false });
-        }
-      }
+    const leftClass = classifyHand(left);
+
+    if (bothHandsIndexPinching(left, right)) {
+      clearLeftAuxChannels();
+      return;
+    }
+    if (leftClass.tier === "thumbs" || leftClass.tier === "fist") {
+      clearLeftAuxChannels();
       return;
     }
     applyLeftSpacing(left, right);
     for (const channel of channels) {
-      if (channel.kind === "pose" && channel.side === "left") {
+      if (channel.kind !== "pose" || channel.side !== "left") {
+        continue;
+      }
+      if (
+        leftClass.tier === "fingers" &&
+        leftClass.fingerCount === channel.fingerCount
+      ) {
         applyLeftPose(left, channel);
+      } else {
+        leftPoseTrackY.delete(channel.number);
+        renderBankChannel(channel, { mapping: false });
       }
     }
   }
@@ -267,16 +268,12 @@ export function createBankControl(channels) {
   }
 
   function applyPosition(right) {
-    if (!right || !isClosedFist(right)) {
+    const rightClass = classifyHand(right);
+    if (!right || rightClass.tier !== "fist") {
       posGrab = null;
-      if (right && !isClosedFist(right)) {
+      if (right && rightClass.tier !== "fist") {
         settleFrames = Math.max(settleFrames, HOLD_FRAMES);
       }
-      return false;
-    }
-    if (isThumbGesture(right)) {
-      posGrab = null;
-      settleFrames = HOLD_FRAMES;
       return false;
     }
     if (settleFrames > 0) {
@@ -306,7 +303,8 @@ export function createBankControl(channels) {
   }
 
   function applyIndexPinch(right) {
-    if (!handPinchForControl(right)) {
+    const rightClass = classifyHand(right);
+    if (rightClass.tier !== "pinch" || rightClass.pinchFinger !== "index") {
       trackY = null;
       return false;
     }
@@ -329,7 +327,7 @@ export function createBankControl(channels) {
   }
 
   function applySpan(left, right) {
-    if (!bothHandsPinching(left, right)) {
+    if (!bothHandsIndexPinching(left, right)) {
       spanGrab = null;
       return false;
     }

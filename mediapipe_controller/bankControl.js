@@ -230,7 +230,7 @@ export function createBankControl(channels) {
         renderBankChannel(spacing, { mapping: false });
       }
       for (const channel of channels) {
-        if (channel.kind === "pose") {
+        if (channel.kind === "pose" && channel.side === "left") {
           leftPoseTrackY.delete(channel.number);
           renderBankChannel(channel, { mapping: false });
         }
@@ -239,7 +239,7 @@ export function createBankControl(channels) {
     }
     applyLeftSpacing(left, right);
     for (const channel of channels) {
-      if (channel.kind === "pose") {
+      if (channel.kind === "pose" && channel.side === "left") {
         applyLeftPose(left, channel);
       }
     }

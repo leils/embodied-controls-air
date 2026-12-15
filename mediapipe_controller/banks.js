@@ -6,14 +6,35 @@ import { describeLeft, leftIntent } from "./channels.js";
 import { describeHandGesture } from "./bankGestures.js";
 
 const BANK_COUNT = 5;
-const CHANNELS_PER_BANK = 8;
+const CHANNELS_PER_BANK = 17;
 const MIDI_CHANNEL_COUNT = 16;
 
 const readoutEl = document.getElementById("readout");
 
+function channelKindMeta(n) {
+  if (n === 5) {
+    return { kind: "spacing" };
+  }
+  if (n >= 6 && n <= 8) {
+    return { kind: "pose", side: "left", fingerCount: n - 5 };
+  }
+  if (n >= 9 && n <= 11) {
+    return { kind: "pose", side: "right", fingerCount: n - 8 };
+  }
+  if (n >= 12 && n <= 14) {
+    const pinchFinger = n === 12 ? "middle" : n === 13 ? "ring" : "pinky";
+    return { kind: "thumbPinch", side: "left", pinchFinger };
+  }
+  if (n >= 15 && n <= 17) {
+    const pinchFinger = n === 15 ? "middle" : n === 16 ? "ring" : "pinky";
+    return { kind: "thumbPinch", side: "right", pinchFinger };
+  }
+  return {};
+}
+
 function bankChannelsFor(el, bankNumber) {
   const xyBlock = el.querySelector(".bank-xy-block");
-  return [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+  return Array.from({ length: CHANNELS_PER_BANK }, (_, i) => i + 1).map((n) => {
     const slot = (bankNumber - 1) * CHANNELS_PER_BANK + (n - 1);
     const midiChannel = (slot % MIDI_CHANNEL_COUNT) + 1;
     const cc = 1 + Math.floor(slot / MIDI_CHANNEL_COUNT);
@@ -39,13 +60,8 @@ function bankChannelsFor(el, bankNumber) {
       row,
       xyBlock: null,
       nameEl: row?.querySelector(".channel-name"),
+      ...channelKindMeta(n),
     };
-    if (n === 5) {
-      return { ...base, kind: "spacing" };
-    }
-    if (n >= 6) {
-      return { ...base, kind: "pose", fingerCount: n - 5 };
-    }
     return base;
   });
 }

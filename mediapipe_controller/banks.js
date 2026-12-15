@@ -5,14 +5,14 @@ import { mountBankHeaderClicks, mountBankMouseControls } from "./bankMouse.js";
 import { describeLeft, leftIntent } from "./channels.js";
 
 const BANK_COUNT = 5;
-const CHANNELS_PER_BANK = 4;
+const CHANNELS_PER_BANK = 8;
 const MIDI_CHANNEL_COUNT = 16;
 
 const readoutEl = document.getElementById("readout");
 
 function bankChannelsFor(el, bankNumber) {
   const xyBlock = el.querySelector(".bank-xy-block");
-  return [1, 2, 3, 4].map((n) => {
+  return [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
     const slot = (bankNumber - 1) * CHANNELS_PER_BANK + (n - 1);
     const midiChannel = (slot % MIDI_CHANNEL_COUNT) + 1;
     const cc = 1 + Math.floor(slot / MIDI_CHANNEL_COUNT);
@@ -29,16 +29,23 @@ function bankChannelsFor(el, bankNumber) {
       };
     }
     const row = el.querySelector(`.channel[data-bank-channel="${n}"]`);
-    return {
+    const base = {
       number: n,
       midiChannel,
       cc,
       selected: false,
-      value: n === 4 ? 64 : 0,
+      value: n === 4 || n === 5 ? 64 : 0,
       row,
       xyBlock: null,
-      nameEl: row.querySelector(".channel-name"),
+      nameEl: row?.querySelector(".channel-name"),
     };
+    if (n === 5) {
+      return { ...base, kind: "spacing" };
+    }
+    if (n >= 6) {
+      return { ...base, kind: "pose", fingerCount: n - 5 };
+    }
+    return base;
   });
 }
 

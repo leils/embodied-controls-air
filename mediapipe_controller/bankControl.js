@@ -1,6 +1,7 @@
 import {
   HOLD_FRAMES,
   INDEX_TIP,
+  fingerFlags,
   isClosedFist,
   handIsPinching,
   isThumbGesture,
@@ -57,9 +58,23 @@ function desiredMode(left, right) {
   return "idle";
 }
 
+function leftMatchesFingerPose(left, fingerCount) {
+  if (!left || isClosedFist(left)) {
+    return false;
+  }
+  const flags = fingerFlags(left.landmarks);
+  for (let i = 0; i < 4; i += 1) {
+    if (flags[i] !== i < fingerCount) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
- * Fixed gesture → channel mapping for one bank (four channels).
+ * Fixed gesture → channel mapping for one bank (eight channels).
  * Right fist → X/Z, right pinch → Y, both pinches → Scale.
+ * Left pinch height → Spacing; left finger poses → unnamed channels 6–8.
  */
 export function createBankControl(channels) {
   registerChannelGroup(channels);
@@ -67,6 +82,7 @@ export function createBankControl(channels) {
   let posGrab = null;
   let trackY = null;
   let spanGrab = null;
+  const leftPoseTrackY = new Map();
   let settleFrames = 0;
   let activeMode = "idle";
   let pendingMode = "idle";
@@ -100,6 +116,61 @@ export function createBankControl(channels) {
     posGrab = null;
     trackY = null;
     spanGrab = null;
+  }
+
+  function applyLeftSpacing(left) {
+    const channel = ch(5);
+    if (!channel) {
+      return;
+    }
+    const active = Boolean(left) && handIsPinching(left) && !isClosedFist(left);
+    if (!active) {
+      renderBankChannel(channel, { mapping: false });
+      return;
+    }
+    const y = left.landmarks[INDEX_TIP].y;
+    const value = clampChannelValue(Math.round((1 - y) * 127));
+    setChannelValue(channel, value);
+    renderBankChannel(channel, { mapping: true });
+  }
+
+  function applyLeftPose(left, channel) {
+    if (!channel?.fingerCount) {
+      return;
+    }
+    if (!leftMatchesFingerPose(left, channel.fingerCount)) {
+      leftPoseTrackY.delete(channel.number);
+      renderBankChannel(channel, { mapping: false });
+      return;
+    }
+    const y = left.landmarks[INDEX_TIP].y;
+    let trackY = leftPoseTrackY.get(channel.number);
+    if (trackY == null) {
+      leftPoseTrackY.set(channel.number, y);
+      renderBankChannel(channel, { mapping: true });
+      return;
+    }
+    const deltaUp = trackY - y;
+    leftPoseTrackY.set(channel.number, y);
+    if (Math.abs(deltaUp) < channelDeadzoneValue()) {
+      renderBankChannel(channel, { mapping: true });
+      return;
+    }
+    const value = clampChannelValue(Math.round(channel.value + deltaUp * yStrengthValue()));
+    if (setChannelValue(channel, value)) {
+      renderBankChannel(channel, { mapping: true });
+    } else {
+      renderBankChannel(channel, { mapping: true });
+    }
+  }
+
+  function applyLeftChannels(left) {
+    applyLeftSpacing(left);
+    for (const channel of channels) {
+      if (channel.kind === "pose") {
+        applyLeftPose(left, channel);
+      }
+    }
   }
 
   function stepActiveMode(left, right) {
@@ -203,6 +274,7 @@ export function createBankControl(channels) {
 
   /** Returns a short mode label and motion hint for the readout. */
   function update(left, right) {
+    applyLeftChannels(left);
     const mode = stepActiveMode(left, right);
 
     if (mode === "span") {
@@ -224,11 +296,17 @@ export function createBankControl(channels) {
 
   function reset() {
     clearGrabs();
+    leftPoseTrackY.clear();
     settleFrames = 0;
     activeMode = "idle";
     pendingMode = "idle";
     pendingModeFrames = 0;
     renderAll("idle");
+    for (const channel of channels) {
+      if (channel.number >= 5) {
+        renderBankChannel(channel, { mapping: false });
+      }
+    }
   }
 
   function mount() {

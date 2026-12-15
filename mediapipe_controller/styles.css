@@ -284,6 +284,13 @@ button:disabled {
   margin-top: 0.35rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.bank-left-channels .channel,
+.bank-right-channels .channel {
+  min-width: 0;
+  grid-template-columns: minmax(0, auto) minmax(3.5rem, 1fr) auto;
 }
 
 .bank-channel-group-label {
@@ -300,20 +307,38 @@ button:disabled {
   color: var(--muted);
 }
 
+/* Side-by-side pinch columns need ~36rem; bank panel is often ~280px — stack by default. */
 .bank-pinch-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
 .bank-pinch-side {
   display: grid;
   gap: 0.45rem;
+  min-width: 0;
 }
 
-@media (max-width: 420px) {
+.bank-pinch-side .channel {
+  min-width: 0;
+  grid-template-columns: minmax(0, auto) minmax(3.5rem, 1fr) auto;
+}
+
+.bank-pinch-side .channel-check {
+  min-width: 0;
+  white-space: normal;
+}
+
+.bank-pinch-side .channel-name {
+  width: 5.25rem;
+  max-width: 100%;
+}
+
+@media (min-width: 640px) {
   .bank-pinch-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
   }
 }
 

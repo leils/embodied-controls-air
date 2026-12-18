@@ -1,0 +1,290 @@
+:root {
+  --bg: #111;
+  --panel: #1a1a1a;
+  --text: #e8e8e8;
+  --muted: #9a9a9a;
+  --border: #333;
+  --accent: #4a9eff;
+  --danger: #c44;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+header {
+  padding: 1rem 1.25rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  max-width: 46rem;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr);
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.5rem;
+  align-items: start;
+}
+
+.viewer,
+.signals {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.75rem;
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.stage-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.stage video,
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage.mirror video,
+.stage.mirror canvas {
+  transform: scaleX(-1);
+}
+
+.stage canvas {
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.device-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+select,
+button,
+input[type="range"] {
+  font: inherit;
+}
+
+select {
+  font-size: 0.8rem;
+  background: #222;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.4rem 0.45rem;
+  max-width: 240px;
+}
+
+button {
+  font-size: 0.85rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: #222;
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button:disabled,
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status,
+.track-status,
+.hint,
+figcaption {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.status.error {
+  color: var(--danger);
+}
+
+.signals-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.signals h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.fps {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.xyz {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.axis {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.5rem 0.55rem;
+  background: #0d0d0d;
+}
+
+.axis-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+
+.axis strong {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.track-status {
+  margin-top: 0.65rem;
+}
+
+.check-row,
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+
+.slider-row input[type="range"] {
+  flex: 1;
+}
+
+.slider-row output {
+  min-width: 2.6rem;
+  text-align: right;
+  color: var(--text);
+}
+
+.hint {
+  margin-top: 0.75rem;
+}
+
+.space-plot {
+  margin-top: 0.75rem;
+}
+
+.space-plot .plot-canvas {
+  height: 260px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.space-plot .plot-canvas:active {
+  cursor: grabbing;
+}
+
+.plots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.plot {
+  margin: 0;
+}
+
+.plot-canvas {
+  width: 100%;
+  height: 180px;
+  display: block;
+  background: #0d0d0d;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+}
+
+@media (max-width: 1100px) {
+  .stages {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  .plots {
+    grid-template-columns: 1fr;
+  }
+}

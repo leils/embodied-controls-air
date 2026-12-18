@@ -9,5 +9,6 @@ These tests are on the majority AI-generated with guidance; they are **not** con
 
 - [Index size distance test](distance_test)
 - [Simple Mediapipe Demo/Test](mediapipe_demo)
+- [Dual-camera right-hand 3D](hand_3d)
 - [Web Midi Output test](webmidi_demo)
 - [Mediapipe Controls V1 -> Midi](mediapipe_controller)

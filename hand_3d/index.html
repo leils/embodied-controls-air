@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Right hand 3D</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Right hand 3D</h1>
+      <p class="subtitle">
+        Front camera and a side camera at 90 degrees. The right-hand palm is
+        reported as X, Y, and Z. Display-only.
+      </p>
+    </header>
+
+    <main>
+      <section class="viewer">
+        <div class="stages">
+          <div class="stage-block">
+            <p class="stage-label">Front</p>
+            <div class="stage mirror">
+              <video id="frontVideo" playsinline autoplay muted></video>
+              <canvas id="frontOverlay"></canvas>
+            </div>
+          </div>
+          <div class="stage-block">
+            <p class="stage-label">Side</p>
+            <div class="stage">
+              <video id="sideVideo" playsinline autoplay muted></video>
+              <canvas id="sideOverlay"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <label class="device-field">
+            Front
+            <select id="frontCamera"></select>
+          </label>
+          <label class="device-field">
+            Side
+            <select id="sideCamera"></select>
+          </label>
+          <button id="toggleCameras" type="button" disabled>Start cameras</button>
+          <p id="status" class="status">Loading model…</p>
+        </div>
+      </section>
+
+      <aside class="signals">
+        <div class="signals-header">
+          <h2>Right hand</h2>
+          <span id="fps" class="fps">FPS: —</span>
+        </div>
+
+        <div class="xyz">
+          <div class="axis">
+            <span class="axis-label">X</span>
+            <strong id="xValue">—</strong>
+          </div>
+          <div class="axis">
+            <span class="axis-label">Y</span>
+            <strong id="yValue">—</strong>
+          </div>
+          <div class="axis">
+            <span class="axis-label">Z</span>
+            <strong id="zValue">—</strong>
+          </div>
+        </div>
+
+        <p id="trackStatus" class="track-status">Waiting for cameras…</p>
+
+        <label class="check-row">
+          <input id="flipDepth" type="checkbox" />
+          Flip depth
+        </label>
+
+        <label class="slider-row">
+          <span>Depth scale</span>
+          <input id="depthScale" type="range" min="0.25" max="3" value="1" step="0.05" />
+          <output id="depthScaleOut">1.00</output>
+        </label>
+
+        <p class="hint">
+          +X person’s right, +Y up, +Z toward the front camera. Units are
+          normalized image position, not centimeters. Dashed lines are the
+          unscaled camera frame (±0.5). Drag the space view to orbit.
+        </p>
+
+        <figure class="plot space-plot">
+          <canvas id="spacePlot" class="plot-canvas" width="560" height="260" aria-label="Three-dimensional view of the right hand in X, Y, and Z. Drag to orbit."></canvas>
+          <figcaption>Space · X left–right, Y up–down, +Z toward you</figcaption>
+        </figure>
+
+        <div class="plots">
+          <figure class="plot">
+            <canvas id="topPlot" class="plot-canvas" width="280" height="180" aria-label="Top view of the right hand, X horizontal and Z vertical"></canvas>
+            <figcaption>Top view · X horizontal, Z vertical</figcaption>
+          </figure>
+          <figure class="plot">
+            <canvas id="frontPlot" class="plot-canvas" width="280" height="180" aria-label="Front view of the right hand, X horizontal and Y vertical"></canvas>
+            <figcaption>Front view · X horizontal, Y vertical</figcaption>
+          </figure>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

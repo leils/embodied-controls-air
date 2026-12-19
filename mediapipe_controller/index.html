@@ -110,8 +110,8 @@
                 <div class="channel-check">
                   <input class="channel-name" type="text" value="Y" aria-label="Bank 1 Y name" maxlength="24" />
                 </div>
-                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
-                <output>0</output>
+                <input type="range" min="0" max="127" value="64" tabindex="-1" aria-orientation="vertical" />
+                <output>64</output>
               </div>
             </div>
             <div class="channel channel-scale" data-bank-channel="4">
@@ -268,8 +268,8 @@
                 <div class="channel-check">
                   <input class="channel-name" type="text" value="Y" aria-label="Bank 2 Y name" maxlength="24" />
                 </div>
-                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
-                <output>0</output>
+                <input type="range" min="0" max="127" value="64" tabindex="-1" aria-orientation="vertical" />
+                <output>64</output>
               </div>
             </div>
             <div class="channel channel-scale" data-bank-channel="4">
@@ -426,8 +426,8 @@
                 <div class="channel-check">
                   <input class="channel-name" type="text" value="Y" aria-label="Bank 3 Y name" maxlength="24" />
                 </div>
-                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
-                <output>0</output>
+                <input type="range" min="0" max="127" value="64" tabindex="-1" aria-orientation="vertical" />
+                <output>64</output>
               </div>
             </div>
             <div class="channel channel-scale" data-bank-channel="4">
@@ -584,8 +584,8 @@
                 <div class="channel-check">
                   <input class="channel-name" type="text" value="Y" aria-label="Bank 4 Y name" maxlength="24" />
                 </div>
-                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
-                <output>0</output>
+                <input type="range" min="0" max="127" value="64" tabindex="-1" aria-orientation="vertical" />
+                <output>64</output>
               </div>
             </div>
             <div class="channel channel-scale" data-bank-channel="4">
@@ -742,8 +742,8 @@
                 <div class="channel-check">
                   <input class="channel-name" type="text" value="Y" aria-label="Bank 5 Y name" maxlength="24" />
                 </div>
-                <input type="range" min="0" max="127" value="0" tabindex="-1" aria-orientation="vertical" />
-                <output>0</output>
+                <input type="range" min="0" max="127" value="64" tabindex="-1" aria-orientation="vertical" />
+                <output>64</output>
               </div>
             </div>
             <div class="channel channel-scale" data-bank-channel="4">
@@ -974,20 +974,27 @@
 
         <section class="settings" id="channelSettings" aria-label="Channel settings">
           <h3>Banks</h3>
-          <p class="gesture-note">On the active bank: right closed fist moves X and Z. Right pinch moves Y (thumb–index together, not a fist). Both-hand pinch moves Scale (takes priority over left pinch). Left pinch alone moves Spacing like Y (holds value when released; alone only, not during/just after both-hand pinch); with index only, index+middle, or index+middle+ring raised on the left hand, the matching unnamed slider follows left index height (Y strength). A short hold is required before switching right-hand poses. Strength: at 100%, one full frame of travel covers 0–127. Defaults to 200%.</p>
+          <p class="gesture-note">On the active bank: right closed fist moves X, Y, and Z. Left-right moves X, up-down moves Y, and moving the fist toward or away from the camera moves Z. Both-hand pinch moves Scale (takes priority over left pinch). Left pinch alone moves Spacing (holds value when released; alone only, not during/just after both-hand pinch); with index only, index+middle, or index+middle+ring raised on the left hand, the matching unnamed slider follows left index height (Y strength). A short hold is required before switching right-hand poses. Strength: at 100%, one full frame of wrist travel covers 0–127. Defaults to 200%.</p>
             <div class="tip">
             <label class="strength">
-              XZ strength
+              XY strength
               <input id="xzStrength" type="number" min="1" max="1000" step="1" value="200" aria-describedby="tip-xz-strength" />
             </label>
-            <span class="hover-note" id="tip-xz-strength" role="tooltip">Percent, from 1 to 1000. Default 200. 100% means moving the right wrist across the full frame, from the fist grab, carries X or Z from 0 to 127. 200% covers that same range in half the frame. Right raises X, left lowers it. Up raises Z, down lowers it.</span>
+            <span class="hover-note" id="tip-xz-strength" role="tooltip">Percent, from 1 to 1000. Default 200. 100% means moving the right wrist across the full frame, from the fist grab, carries X or Y from 0 to 127. 200% covers that same range in half the frame. Right raises X, left lowers it. Up raises Y, down lowers it.</span>
+          </div>
+          <div class="tip">
+            <label class="strength">
+              Z strength
+              <input id="zStrength" type="number" min="1" max="1000" step="1" value="200" aria-describedby="tip-z-strength" />
+            </label>
+            <span class="hover-note" id="tip-z-strength" role="tooltip">Percent, from 1 to 1000. Default 200. 100% means the fist looking twice as large as at the grab carries Z by 127. Closer raises Z, farther lowers it. Turning the fist edge-on can look smaller and lower Z.</span>
           </div>
           <div class="tip">
             <label class="strength">
               Y strength
               <input id="yStrength" type="number" min="1" max="1000" step="1" value="200" aria-describedby="tip-y-strength" />
             </label>
-            <span class="hover-note" id="tip-y-strength" role="tooltip">Percent, from 1 to 1000. Default 200. 100% means moving the right index fingertip across the full frame height carries Y from 0 to 127. 200% covers that range in half the frame. Up raises Y, down lowers it.</span>
+            <span class="hover-note" id="tip-y-strength" role="tooltip">Percent, from 1 to 1000. Default 200. Used by Spacing and the finger-pose sliders. 100% means moving the index fingertip across the full frame height carries that slider from 0 to 127. 200% covers that range in half the frame.</span>
           </div>
           <div class="tip">
             <label class="strength">
@@ -1001,7 +1008,7 @@
               Deadzone
               <input id="channelDeadzone" type="number" min="0" max="0.1" step="0.001" value="0.003" aria-describedby="tip-channel-deadzone" />
             </label>
-            <span class="hover-note" id="tip-channel-deadzone" role="tooltip">Range 0 to 0.1, as a fraction of the frame. Default 0.003. X and Z ignore wrist travel shorter than this from the fist grab. Y ignores index motion smaller than this from one frame to the next. Raise it when a still hand jitters the values.</span>
+            <span class="hover-note" id="tip-channel-deadzone" role="tooltip">Range 0 to 0.1, as a fraction of the frame. Default 0.003. X and Y ignore wrist travel shorter than this from the fist grab. Z ignores fist-size changes smaller than this. Spacing and the finger-pose sliders ignore index motion smaller than this from one frame to the next. Raise it when a still hand jitters the values.</span>
           </div>
         </section>
 

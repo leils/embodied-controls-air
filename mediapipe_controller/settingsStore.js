@@ -9,7 +9,7 @@ function readSaved() {
   }
 }
 
-const STRENGTH_IDS = ["xzStrength", "yStrength", "scaleStrength"];
+const STRENGTH_IDS = ["xzStrength", "yStrength", "zStrength", "scaleStrength"];
 
 /** Older saves stored steps per full frame. 100% is now 127 steps per full frame. */
 export function migrateStrengthToPercent() {

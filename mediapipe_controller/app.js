@@ -322,6 +322,7 @@ async function init() {
     "indicatorThumbGlowColor",
     "xzStrength",
     "yStrength",
+    "zStrength",
     "scaleStrength",
     "channelDeadzone",
   ]);

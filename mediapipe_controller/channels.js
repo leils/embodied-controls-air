@@ -57,6 +57,10 @@ export function yStrengthValue() {
   return readStrength(yStrengthInput);
 }
 
+export function zStrengthValue() {
+  return readStrength(document.getElementById("zStrength"));
+}
+
 export function scaleStrengthValue() {
   return readStrength(document.getElementById("scaleStrength"));
 }
@@ -394,6 +398,7 @@ export function mountChannels() {
   for (const input of [
     xzStrengthInput,
     yStrengthInput,
+    document.getElementById("zStrength"),
     channelDeadzoneInput,
     scaleStrengthInput,
   ]) {

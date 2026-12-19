@@ -9,6 +9,7 @@ import {
   isThumbGesture,
 } from "./vision.js";
 import { sendMidi, showMidiChannel } from "./midi.js";
+import { drawAllBankSpaces, drawBankSpace } from "./bankSpace.js";
 
 const readoutEl = document.getElementById("readout");
 const pinchClutchInput = document.getElementById("pinchClutch");
@@ -122,6 +123,10 @@ export function renderBankXy(xyBlock, channels, { mapping = false } = {}) {
   dot.style.top = `${100 - xyPercent(c2.value, min, max)}%`;
   xyBlock.querySelector('[data-xy-out="1"]').textContent = String(c1.value);
   xyBlock.querySelector('[data-xy-out="2"]').textContent = String(c2.value);
+  const bank = xyBlock.closest("[data-bank]");
+  if (bank) {
+    drawBankSpace(bank, { mapping });
+  }
 }
 
 const SCALE_CUBE_MIN = 0.5;
@@ -172,6 +177,12 @@ export function renderBankChannel(channel, { mapping = false } = {}) {
   range.max = String(max);
   range.value = String(channel.value);
   channel.row.querySelector("output").textContent = String(channel.value);
+  if (channel.row.classList.contains("channel-y")) {
+    const bank = channel.row.closest("[data-bank]");
+    if (bank) {
+      drawBankSpace(bank, { mapping });
+    }
+  }
 }
 
 function renderAnyChannel(channel) {

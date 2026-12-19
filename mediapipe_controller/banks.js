@@ -4,6 +4,7 @@ import { mountMidiRegistrationPulses } from "./bankMidiPulse.js";
 import { mountBankHeaderClicks, mountBankMouseControls } from "./bankMouse.js";
 import { describeLeft, leftIntent } from "./channels.js";
 import { describeHandGesture } from "./bankGestures.js";
+import { drawAllBankSpaces } from "./bankSpace.js";
 
 const BANK_COUNT = 5;
 const CHANNELS_PER_BANK = 17;
@@ -103,6 +104,7 @@ function render() {
     bank.el.classList.toggle("pending", choosing && bank === pending);
     bank.statusEl.textContent = bankStatus(bank);
   }
+  drawAllBankSpaces();
 }
 
 function resetAllTracking() {

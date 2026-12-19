@@ -11,6 +11,7 @@ import {
 } from "./vision.js";
 import { mountMidi } from "./midi.js";
 import { mountChannels, updateChannels, reset as resetChannels } from "./channels.js";
+import { drawAllBankSpaces } from "./bankSpace.js";
 import { mountBanks, updateBanks, reset as resetBanks } from "./banks.js";
 import { mountPinch, updatePinch, reset as resetPinch } from "./pinch.js";
 import { updateGestures, reset as resetGestures } from "./gestures.js";
@@ -342,6 +343,8 @@ async function init() {
   mountMidi();
   mountChannels();
   mountBanks();
+  drawAllBankSpaces();
+  window.addEventListener("resize", drawAllBankSpaces);
   mountPinch();
   try {
     if (!navigator.mediaDevices?.getUserMedia) {

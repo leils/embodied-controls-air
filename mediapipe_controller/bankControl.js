@@ -5,6 +5,7 @@ import {
   channelDeadzoneValue,
   xzStrengthValue,
   yStrengthValue,
+  zStrengthValue,
   scaleStrengthValue,
   clampChannelValue,
   registerChannelGroup,
@@ -25,6 +26,26 @@ const PINCH_FINGER_TIP = {
   ring: 16,
   pinky: 20,
 };
+
+const WRIST = 0;
+const INDEX_MCP = 5;
+const MIDDLE_MCP = 9;
+const PINKY_MCP = 17;
+/** Wrist follow. Lower is smoother and slower. */
+const FIST_SMOOTH = 0.28;
+/** Fist size is noisier than the wrist, so Z follows more slowly. */
+const FIST_SIZE_SMOOTH = 0.16;
+
+/** Average of palm width and wrist-to-middle-knuckle, in fractions of the frame. */
+function fistSpan(landmarks) {
+  const palmWidth = landmarkDistance(landmarks[INDEX_MCP], landmarks[PINKY_MCP]);
+  const wristToMiddle = landmarkDistance(landmarks[WRIST], landmarks[MIDDLE_MCP]);
+  return (palmWidth + wristToMiddle) / 2;
+}
+
+function smoothToward(current, target, alpha) {
+  return current + (target - current) * alpha;
+}
 
 function spanStrength() {
   return scaleStrengthValue();
@@ -61,9 +82,6 @@ function desiredMode(left, right) {
   if (rightClass.tier === "fist") {
     return "position";
   }
-  if (rightClass.tier === "pinch" && rightClass.pinchFinger === "index") {
-    return "index";
-  }
   return "idle";
 }
 
@@ -75,7 +93,6 @@ export function createBankControl(channels) {
   registerChannelGroup(channels);
 
   let posGrab = null;
-  let trackY = null;
   let spanGrab = null;
   let trackSpacingY = null;
   let spacingArmFrames = 0;
@@ -96,12 +113,10 @@ export function createBankControl(channels) {
   function renderAll(mode) {
     const on =
       mode === "position"
-        ? new Set([1, 2])
-        : mode === "index"
-          ? new Set([3])
-          : mode === "span"
-            ? new Set([4])
-            : new Set();
+        ? new Set([1, 2, 3])
+        : mode === "span"
+          ? new Set([4])
+          : new Set();
     const c1 = ch(1);
     if (c1?.xyBlock) {
       renderBankXy(c1.xyBlock, channels, { mapping: on.has(1) || on.has(2) });
@@ -115,7 +130,6 @@ export function createBankControl(channels) {
 
   function clearGrabs() {
     posGrab = null;
-    trackY = null;
     spanGrab = null;
   }
 
@@ -376,44 +390,44 @@ export function createBankControl(channels) {
     const wrist = right.landmarks[0];
     const x = wrist.x;
     const y = wrist.y;
+    const span = fistSpan(right.landmarks);
     const c1 = ch(1);
     const c2 = ch(2);
+    const c3 = ch(3);
     if (!posGrab) {
-      posGrab = { ox: x, oy: y, v1: c1.value, v2: c2.value };
+      posGrab = {
+        ox: x,
+        oy: y,
+        span,
+        sx: x,
+        sy: y,
+        sspan: span,
+        v1: c1.value,
+        v2: c2.value,
+        v3: c3.value,
+      };
+    } else {
+      posGrab.sx = smoothToward(posGrab.sx, x, FIST_SMOOTH);
+      posGrab.sy = smoothToward(posGrab.sy, y, FIST_SMOOTH);
+      posGrab.sspan = smoothToward(posGrab.sspan, span, FIST_SIZE_SMOOTH);
     }
     const strength = xzStrengthValue();
-    const { dx, dy } = deadzoneXY(posGrab.ox - x, posGrab.oy - y);
+    const { dx, dy } = deadzoneXY(posGrab.ox - posGrab.sx, posGrab.oy - posGrab.sy);
     const v1 = clampChannelValue(Math.round(posGrab.v1 + dx * strength));
-    const v2 = clampChannelValue(Math.round(posGrab.v2 + dy * strength));
+    const v3 = clampChannelValue(Math.round(posGrab.v3 + dy * strength));
+    let v2 = posGrab.v2;
+    if (posGrab.span > 0 && posGrab.sspan > 0) {
+      const spanMoved = Math.abs(posGrab.sspan - posGrab.span) >= channelDeadzoneValue();
+      const sizeDelta = spanMoved ? posGrab.sspan / posGrab.span - 1 : 0;
+      v2 = clampChannelValue(Math.round(posGrab.v2 + sizeDelta * zStrengthValue()));
+    }
     setChannelValue(c1, v1);
     setChannelValue(c2, v2);
+    setChannelValue(c3, v3);
     if (c1.xyBlock) {
       renderBankXy(c1.xyBlock, channels, { mapping: true });
     }
-    return true;
-  }
-
-  function applyIndexPinch(right) {
-    const rightClass = classifyHand(right);
-    if (rightClass.tier !== "pinch" || rightClass.pinchFinger !== "index") {
-      trackY = null;
-      return false;
-    }
-    const channel = ch(3);
-    const y = right.landmarks[INDEX_TIP].y;
-    if (trackY == null) {
-      trackY = y;
-      return true;
-    }
-    const deltaUp = trackY - y;
-    trackY = y;
-    if (Math.abs(deltaUp) < channelDeadzoneValue()) {
-      return true;
-    }
-    const value = clampChannelValue(Math.round(channel.value + deltaUp * yStrengthValue()));
-    if (setChannelValue(channel, value)) {
-      renderBankChannel(channel, { mapping: true });
-    }
+    renderBankChannel(c3, { mapping: true });
     return true;
   }
 
@@ -447,13 +461,9 @@ export function createBankControl(channels) {
       applySpan(left, right);
       return { mode: "span", motion: "both pinch" };
     }
-    if (mode === "index") {
-      applyIndexPinch(right);
-      return { mode: "index", motion: "index y" };
-    }
     if (mode === "position") {
       applyPosition(right);
-      return { mode: "position", motion: "fist xy" };
+      return { mode: "position", motion: "fist xyz" };
     }
 
     clearGrabs();

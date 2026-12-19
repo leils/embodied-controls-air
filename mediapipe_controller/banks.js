@@ -4,6 +4,7 @@ import { mountMidiRegistrationPulses } from "./bankMidiPulse.js";
 import { mountBankHeaderClicks, mountBankMouseControls } from "./bankMouse.js";
 import { describeLeft, leftIntent } from "./channels.js";
 import { describeHandGesture } from "./bankGestures.js";
+import { drawAllBankSpaces } from "./bankSpace.js";
 
 const BANK_COUNT = 5;
 const CHANNELS_PER_BANK = 17;
@@ -56,7 +57,7 @@ function bankChannelsFor(el, bankNumber) {
       midiChannel,
       cc,
       selected: false,
-      value: n === 4 || n === 5 ? 64 : 0,
+      value: n === 3 || n === 4 || n === 5 ? 64 : 0,
       row,
       xyBlock: null,
       nameEl: row?.querySelector(".channel-name"),
@@ -103,6 +104,7 @@ function render() {
     bank.el.classList.toggle("pending", choosing && bank === pending);
     bank.statusEl.textContent = bankStatus(bank);
   }
+  drawAllBankSpaces();
 }
 
 function resetAllTracking() {
@@ -178,12 +180,10 @@ export function updateBanks(hands) {
   const result = fired ? { mode: "idle", motion: "—" } : active.control.update(left, right);
   const modeLabel =
     result.mode === "position"
-      ? "Position X–Z"
-      : result.mode === "index"
-        ? "Channel Y"
-        : result.mode === "span"
-          ? "Scale"
-          : "idle";
+      ? "Position X–Y–Z"
+      : result.mode === "span"
+        ? "Scale"
+        : "idle";
   readoutEl.textContent = `Bank ${active.number} · ${describeHandGesture(left, "left")} · ${describeHandGesture(right, "right")} · ${modeLabel} · ${active.control.describeValues()}`;
 }
 

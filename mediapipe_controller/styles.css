@@ -569,6 +569,37 @@ button:disabled {
   text-align: center;
 }
 
+.bank-xyz-view {
+  margin: 0.5rem 0 0;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.bank-xyz-view.active-mapping {
+  border-color: var(--accent);
+}
+
+.bank-xyz-canvas {
+  display: block;
+  width: 100%;
+  height: 16.5rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.bank-xyz-canvas:active {
+  cursor: grabbing;
+}
+
+.bank-xyz-view figcaption {
+  margin: 0.35rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 .channel-scale .scale-cube-view {
   justify-self: stretch;
   width: 100%;

@@ -53,6 +53,67 @@ const FINGER_DEFS = [
   { name: "pinky", tip: 20, pip: 18, mcp: 17 },
 ];
 
+const WRIST = 0;
+const THUMB_TIP = 4;
+const INDEX_MCP = 5;
+const PINKY_MCP = 17;
+const FACING_EDGE_Z_RATIO = 0.35;
+
+function subtractLandmark(a, b) {
+  return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+}
+
+function crossVec(a, b) {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  };
+}
+
+function dotVec(a, b) {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+/**
+ * Palm / back / edge from landmark geometry: palm plane normal via cross product,
+ * edge when normal is mostly in the image plane, palm vs back from thumb side.
+ */
+function classifyHandFacing(landmarks, handLabel) {
+  const fallback = { label: "edge", source: "geometry", normalZRatio: 0 };
+
+  if (!landmarks || landmarks.length < 21) {
+    return fallback;
+  }
+
+  const wrist = landmarks[WRIST];
+  const indexMcp = landmarks[INDEX_MCP];
+  const pinkyMcp = landmarks[PINKY_MCP];
+  const thumbTip = landmarks[THUMB_TIP];
+
+  const toIndex = subtractLandmark(indexMcp, wrist);
+  const toPinky = subtractLandmark(pinkyMcp, wrist);
+  const normal = crossVec(toIndex, toPinky);
+  const normalLen = Math.hypot(normal.x, normal.y, normal.z);
+  if (normalLen < 1e-8) {
+    return fallback;
+  }
+
+  const normalZRatio = Math.abs(normal.z) / normalLen;
+  if (normalZRatio < FACING_EDGE_Z_RATIO) {
+    return { label: "edge", source: "geometry", normalZRatio };
+  }
+
+  const toThumb = subtractLandmark(thumbTip, wrist);
+  let thumbSide = dotVec(toThumb, normal);
+  if (handLabel === "Left") {
+    thumbSide = -thumbSide;
+  }
+
+  const label = thumbSide > 0 ? "palm" : "back";
+  return { label, source: "geometry", normalZRatio };
+}
+
 const video = document.getElementById("webcam");
 const canvas = document.getElementById("overlay");
 const ctx = canvas.getContext("2d");
@@ -172,6 +233,7 @@ function summarizeHand(index, results) {
   const gestureScore = gesture?.score;
   const fingerInfo = analyzeFingers(landmarks);
   const palm = palmState(gestureName, gestureScore, fingerInfo.count);
+  const facing = classifyHandFacing(landmarks, handLabel);
 
   return {
     index,
@@ -181,6 +243,7 @@ function summarizeHand(index, results) {
     gestureScore,
     fingerInfo,
     palm,
+    facing,
     landmarks,
   };
 }
@@ -232,7 +295,7 @@ function formatResults(results, summaries) {
         categoryLine(handedness),
         "gestures (MediaPipe built-in):",
         categoryLine(gestures),
-        `derived: fingers_up=${summary.fingerInfo.count} palm=${summary.palm.label} (${summary.palm.source})`,
+        `derived: fingers_up=${summary.fingerInfo.count} palm=${summary.palm.label} (${summary.palm.source}) facing=${summary.facing.label} (${summary.facing.source}) z_ratio=${formatScore(summary.facing.normalZRatio)}`,
         `         ${fingerLine}`,
         "landmarks (normalized image coords):",
         landmarksBlock(landmarks),
@@ -270,6 +333,10 @@ function renderFeedback(summaries) {
               <span class="metric-value">${s.palm.label}</span>
             </div>
             <div class="metric">
+              <span class="metric-label">Facing</span>
+              <span class="metric-value">${s.facing.label}</span>
+            </div>
+            <div class="metric">
               <span class="metric-label">Fingers up</span>
               <span class="metric-value">${s.fingerInfo.count} / 5</span>
             </div>
@@ -292,7 +359,8 @@ function drawHandLabel(summary) {
   const y = wrist.y * canvas.height;
   const lines = [
     summary.gestureName,
-    `palm ${summary.palm.label} · ${summary.fingerInfo.count} fingers`,
+    `palm ${summary.palm.label} · facing ${summary.facing.label}`,
+    `${summary.fingerInfo.count} fingers`,
   ];
 
   ctx.save();

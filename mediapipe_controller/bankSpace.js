@@ -1,4 +1,4 @@
-/** Slightly top-down XYZ view, same camera as the hand_3d space plot. */
+/** Slightly top-down XYZ view. +X right, +Y up, +Z away from the viewer. */
 
 const PLOT_RANGE = 1.6;
 const views = new WeakMap();
@@ -36,6 +36,8 @@ function resizeCanvas(canvas) {
 }
 
 function spaceCamera(state, x, y, z) {
+  // Flip Z so +Z recedes from the viewer.
+  z = -z;
   const cosY = Math.cos(state.yaw);
   const sinY = Math.sin(state.yaw);
   const x1 = x * cosY + z * sinY;
